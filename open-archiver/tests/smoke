@@ -49,6 +49,7 @@ repeats=$(kubectl exec deployment/valkey -c valkey -- valkey-cli --no-auth-warni
 
 # The admin outlasts the pod, and its password still works.
 kubectl delete pod open-archiver-0 --wait >/dev/null
+kubectl wait pod/open-archiver-0 --for=create --timeout=60s >/dev/null
 kubectl wait pod/open-archiver-0 --for=condition=Ready --timeout=600s >/dev/null
 reachable
 login "$password" | jq -e .accessToken >/dev/null || fail "the admin cannot log in after the restart"
