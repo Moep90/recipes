@@ -78,7 +78,8 @@ and perf events.
 `check cadvisor --level deploys` with `tests/target.yml` on kind for each
 Kubernetes minor CI tests. A designed recipe has no objects to compare
 with. `tests/smoke` reads `/metrics` through the Service and requires
-`cadvisor_version_info` with the version of the DaemonSet's image. Through
+`cadvisor_version_info` with the version of the DaemonSet's image, and
+reads the DaemonSet's toleration of every `NoSchedule` taint. Through
 the API server's pod proxy it reads every pod and requires
 `container_memory_working_set_bytes` of the pod's own container with its
 pod, namespace and container name, and fails on a label with the pod's UID

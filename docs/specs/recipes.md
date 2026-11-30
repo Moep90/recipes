@@ -10022,9 +10022,9 @@ measurement of a busy node.
   DaemonSet `cadvisor` with the node's `/`, `/sys` and `/run/containerd`
   as read-only `hostPath` volumes at `/rootfs`, `/sys` and
   `/run/containerd`, and the Service `cadvisor` on port 8080 of type
-  `ClusterIP`. It MUST NOT render another `hostPath` volume, a host
-  namespace, a privileged container, an added capability or an RBAC object
-  (DEC-368, DEC-369).
+  `ClusterIP`. The DaemonSet MUST tolerate every `NoSchedule` taint. It
+  MUST NOT render another `hostPath` volume, a host namespace, a privileged
+  container, an added capability or an RBAC object (DEC-368, DEC-369).
 
   - Test: `check lint` (RCP-23, RCP-44); manual: review; RCP-446
   - Since: #208
@@ -10039,8 +10039,9 @@ measurement of a busy node.
 
 - RCP-446: The `tests/smoke` of `cadvisor` MUST require
   `cadvisor_version_info` with the version of the DaemonSet's image through
-  the Service `cadvisor`. For every pod of the DaemonSet it MUST read
-  `/metrics` through the API server's pod proxy and require
+  the Service `cadvisor`, and a toleration of the DaemonSet with operator
+  `Exists`, effect `NoSchedule` and no key. For every pod of the DaemonSet
+  it MUST read `/metrics` through the API server's pod proxy and require
   `container_memory_working_set_bytes` of the pod's container `cadvisor`
   with the pod's name and namespace, and it MUST fail on a label
   `container_label_io_kubernetes_pod_uid` or a series
@@ -10051,6 +10052,10 @@ measurement of a busy node.
   It failed without `--enable_metrics`, on the CPU series, and without
   `--store_container_labels=false`, on the label of the pod's UID.
 
+  kind removes the control-plane taint when a cluster has a single node, as
+  the clusters of `check` have, so the pod of the proof runs there without
+  the toleration. The test therefore reads the toleration from the DaemonSet.
+
   - Test: CI `check` job, report line `smoke`
   - Since: #208
 
@@ -10058,8 +10063,8 @@ measurement of a busy node.
   CI on each Kubernetes minor.
 
 Not proven: the metric families other than `memory`, nodes with the Docker
-runtime or CRI-O, cgroup v1, and the resources on a node with many
-containers.
+runtime or CRI-O, cgroup v1, the resources on a node with many containers,
+and a pod on a node with a `NoSchedule` taint.
 
 ## Migration
 
