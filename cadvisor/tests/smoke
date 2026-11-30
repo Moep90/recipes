@@ -3,13 +3,19 @@
 # image. Each pod, read through the API server's pod proxy, reports the
 # working set of its own container with the pod's name, namespace and
 # container name, which it takes from the node's cgroups and containerd, no
-# other container label and no CPU series (RCP-446).
+# other container label and no CPU series. The DaemonSet tolerates every
+# NoSchedule taint (RCP-446).
 set -euo pipefail
 ns=$(kubectl config view --minify -o jsonpath='{..namespace}')
 image=$(kubectl -n "$ns" get daemonset cadvisor -o jsonpath='{.spec.template.spec.containers[0].image}')
 ref=${image%%@*}
 tag=${ref##*:}
 fail() { echo "$1" >&2; exit 1; }
+
+# kind removes the control-plane taint from its only node, so the pod runs
+# there without the toleration, and the test reads it from the DaemonSet.
+tolerations=$(kubectl -n "$ns" get daemonset cadvisor -o jsonpath='{range .spec.template.spec.tolerations[*]}{.key}/{.operator}/{.effect}{"\n"}{end}')
+grep -qx '/Exists/NoSchedule' <<<"$tolerations" || fail "the DaemonSet cadvisor does not tolerate every NoSchedule taint: ${tolerations:-none}"
 
 # The Service gets the ready pod as its endpoint a moment after the rollout.
 for _ in $(seq 30); do
