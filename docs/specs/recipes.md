@@ -9757,6 +9757,17 @@ unrestricted-psp`, a permission the recipe cannot name.
   DaemonSet, `smartctl_devices` was 0 and the test failed. CI runners have
   disks of their own, which the test needs.
 
+  The exporter counts every disk that `smartctl --scan` lists. It serves a
+  disk's series, the exit status among them, only once a smartctl run on
+  the disk neither failed to open it nor reported an error, and until then
+  runs smartctl on it again on every scrape (`main.go` and `readjson.go`
+  at v0.15.0). The test scrapes for up to a minute until all three hold. On
+  a failure it prints the last 20 lines of the exporter's log, which name
+  the disk and smartctl's error. The first CI runs of #200 stopped at the
+  first scrape that counted a disk. On Kubernetes 1.35 that scrape had no
+  exit status for the one disk of the runner, twice, while 1.36 and 1.37
+  passed. Whether a later scrape would have had it is not known.
+
   - Test: CI `check` job, report line `smoke`
   - Since: #200
 
