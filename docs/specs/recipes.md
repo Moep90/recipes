@@ -10046,7 +10046,7 @@ another pod needs the variable, which the README names.
   Service `headroom` on port 8787 and the readiness probe on `/readyz`.
 
   - Test: `check lint` (RCP-23); RCP-460
-  - Since: #tbd
+  - Since: #213
 
 - RCP-458: `headroom` MUST set `HEADROOM_PROXY_TOKEN` from the Secret
   `headroom`, whose value is `applications.headroom.proxy_token`, and
@@ -10056,7 +10056,7 @@ another pod needs the variable, which the README names.
   sets it, as a ref (RCP-19, RCP-40).
 
   - Test: `check lint` (RCP-262); RCP-460
-  - Since: #tbd
+  - Since: #213
 
 - RCP-459: `headroom` MUST mount the claim `headroom-models` at `/data`
   with `HF_HOME` at `/data/hf` and `TIKTOKEN_CACHE_DIR` at `/data/tiktoken`,
@@ -10067,7 +10067,7 @@ another pod needs the variable, which the README names.
   (DEC-381, DEC-382).
 
   - Test: `check lint` (RCP-23); RCP-460
-  - Since: #tbd
+  - Since: #213
 
 - RCP-460: The `tests/smoke` of `headroom` MUST require no Pod Security
   warning from a server-side dry run of the label
@@ -10088,7 +10088,7 @@ another pod needs the variable, which the README names.
   and not from a fresh download.
 
   - Test: CI `check` job, report line `smoke`
-  - Since: #tbd
+  - Since: #213
 
 - RCP-461: The README of `headroom` MUST name the settings an offline
   deployment adds (DEC-382), how a target sets the UID and `fsGroup`, how it
@@ -10096,7 +10096,7 @@ another pod needs the variable, which the README names.
   runs offline (DEC-381).
 
   - Test: manual: review
-  - Since: #tbd
+  - Since: #213
 
 - AC-457 (RCP-457 to RCP-461): `check headroom --level deploys` passes in
   CI on each Kubernetes minor, and its smoke test finds the tokenizer after
