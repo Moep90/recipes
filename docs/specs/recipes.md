@@ -1296,7 +1296,7 @@ What the table does not map is a gap, and so is each of these:
   `read_only` and `tmpfs`, all for jitsi-meet (DEC-306 to DEC-309).
   Revised in #115: an `emptyDir` at `/tmp` of a read-only service that
   writes there, for navidrome (DEC-215). Revised in #141: `-h 127.0.0.1`
-  for a `pg_isready` health check, for miniflux (DEC-334). Revised in #PRNUM: `develop`, `extends` of another
+  for a `pg_isready` health check, for miniflux (DEC-334). Revised in #212: `develop`, `extends` of another
   file of the repository, `build` with an image and a named volume as a
   standalone claim, for speaches (DEC-383, DEC-385).
 
@@ -1307,7 +1307,7 @@ What the table does not map is a gap, and so is each of these:
     carries: #118; `.env`, configuration directory, `aliases`,
     `read_only`, `tmpfs`: #117; `/tmp` of a read-only service: #115;
     `pg_isready` over TCP: #141; `develop`, `extends`, `build`,
-    standalone claim: #PRNUM
+    standalone claim: #212
 
 - RCP-38: A compose recipe MUST be at level `deploys`. `check lint` MUST
   fail on an RBAC object in the compiled recipe, on a workload whose
@@ -9977,29 +9977,29 @@ The readiness probe is the compose `healthcheck`, `curl --fail http://0.0.0.0:80
   Renovate moves tag and commit of the `Source` line and the image in one pull request (RCP-16), and the SHA-256 of the files by hand.
 
   - Test: `check lint`; CI `check` job, report line `compose`; `compose.yaml`: manual: review
-  - Since: #PR
+  - Since: #212
 
 - RCP-463: `speaches` MUST render the Deployment `speaches` with one replica and the strategy `Recreate`, the ClusterIP Service `speaches` on port 8000 and the readiness probe of the compose `healthcheck`, and no Role, binding or Secret.
 
   - Test: `check lint` (RCP-38); RCP-466
-  - Since: #PR
+  - Since: #212
 
 - RCP-464: `speaches` MUST run as UID, GID and `fsGroup` 1000 under `security_profile: restricted` (DEC-386), with each of the three set by `components.speaches.workload_security_context`.
 
   - Test: `check lint`; RCP-466
-  - Since: #PR
+  - Since: #212
 
 - RCP-465: `speaches` MUST render the claim `speaches-models`, `ReadWriteOnce` with `1Gi`, mount it at `/home/ubuntu/.cache/huggingface` and create `hub` in it with the init container `hub` (DEC-385). It MUST set no environment variable, and it MUST NOT set `HF_HUB_OFFLINE`.
 
   - Test: `check lint`; RCP-466
-  - Since: #PR
+  - Since: #212
 
 - RCP-466: The `tests/smoke` of `speaches` MUST require no Pod Security warning from a server-side dry run of the label `pod-security.kubernetes.io/enforce: restricted` on its namespace. From a pod of the speaches image and through the cluster IP of the Service `speaches` on port 8000, it MUST get `/health` and list the built-in model `silero_vad_v5` from `/v1/models`. It MUST copy the files of the voice `speaches-ai/piper-en_US-amy-low` at a pinned revision, checked against their SHA-256, into the claim in the layout of the Hugging Face cache, list the voice, synthesize a text with it as WAV and check the RIFF header and a size. Once the pod was deleted and its successor is ready, it MUST list the voice again and synthesize again. `tests/target.yml` MUST set `HF_HUB_OFFLINE` to `1`.
 
   The image carries `curl`, so the test needs no other image. The cluster IP needs no name lookup. speaches downloads a voice from huggingface.co in its own process, and the first `deploys` run on a workstation failed there with `certificate verify failed: Hostname mismatch`. A pod looks the name up through the search domains of its node first, and a wildcard record on one of them answered. The test therefore copies the files as a cluster without a route to Hugging Face needs it, which also exercises `HF_HUB_OFFLINE=1`: speaches answers a download request with 500 then. The model card `README.md` belongs to the copy, because speaches lists a repository only when its cache has the card. After the restart the voice comes only from the claim.
 
   - Test: CI `check` job, report line `smoke`
-  - Since: #PRNUM
+  - Since: #212
 
 - AC-462 (RCP-462 to RCP-466): `check speaches --level deploys` passes in CI on each Kubernetes minor, and its smoke test synthesizes speech again after the restart.
 
