@@ -9964,26 +9964,26 @@ DEC-374: `clickhouse` runs as UID, GID and `fsGroup` 101 under `security_profile
 - RCP-447: `clickhouse` MUST run the image of its `Source` line as the StatefulSet `clickhouse` with one replica, as UID, GID and `fsGroup` 101 under `security_profile: restricted` (DEC-374), with the claim `data` at `/var/lib/clickhouse`, the Service `clickhouse` with the ports 8123 and 9000, and the readiness probe of DEC-371.
 
   - Test: `check lint` (RCP-23); RCP-450
-  - Since: #tbd
+  - Since: #211
 
 - RCP-448: `clickhouse` MUST set `CLICKHOUSE_USER` and `CLICKHOUSE_DB` from `applications.clickhouse.user` and `applications.clickhouse.database`, `CLICKHOUSE_PASSWORD` from the key `password` of the Secret `clickhouse`, whose value is `applications.clickhouse.password`, and `CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT` to `1`. It MUST leave the three parameters unset. The key `url` of the Secret MUST be `http://<user>:<password>@clickhouse:8123` (DEC-373).
 
   The compile stops with `Interpolation key ... not found` until the target sets each parameter, the password as a ref (RCP-19, RCP-40).
 
   - Test: `check lint` (RCP-262); RCP-450
-  - Since: #tbd
+  - Since: #211
 
 - RCP-449: `clickhouse` MUST mount the ConfigMap `clickhouse` at `/etc/clickhouse-server/config.d` with the file `listen.xml`, and a file that a target adds to `components.clickhouse.config_maps.config.data` MUST be a file there (DEC-372). The option `keeper` MUST add `keeper.xml` with the Keeper of DEC-372.
 
   - Test: RCP-450
-  - Since: #tbd
+  - Since: #211
 
 - RCP-450: The `tests/smoke` of `clickhouse` MUST require no Pod Security warning from a server-side dry run of the label `pod-security.kubernetes.io/enforce: restricted` on its namespace. From a pod of the ClickHouse image under that profile and through the Service `clickhouse`, it MUST get `/ping` and `SELECT 1` over port 8123 as the user of `tests/target.yml` and get a refusal for a wrong password. Over port 9000 as that user, it MUST find the database of `tests/target.yml` as the user's default database and store 2 rows in a MergeTree table and one row in a KeeperMap table. Once the pod `clickhouse-0` was deleted and its successor is ready, it MUST read the 2 rows and the KeeperMap row again.
 
   `tests/target.yml` includes the option `keeper`. The MergeTree rows come back after the restart only from the claim `data`, and so do the Keeper's log and snapshots that hold the KeeperMap row.
 
   - Test: CI `check` job, report line `smoke`
-  - Since: #tbd
+  - Since: #211
 
 - AC-447 (RCP-447 to RCP-450): `check clickhouse --level deploys` passes in CI on each Kubernetes minor, and its smoke test reads the rows after the restart. `tests/target.yml` without `applications.clickhouse.user`, `applications.clickhouse.database` or `applications.clickhouse.password` stops the compile with `Interpolation key` and that key.
 
