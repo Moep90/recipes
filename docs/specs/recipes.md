@@ -9739,31 +9739,31 @@ DEC-378: `lens` runs as UID, GID and `fsGroup` 65532 under `security_profile: re
 - RCP-452: `lens` MUST render the Deployment `lens` and the Service `lens` as the chart of its `Source` line does with `tests/values.yaml`, with the Service port `otlp` 4318, UID, GID and `fsGroup` 65532 and the read-only root filesystem with the `emptyDir` at `/tmp` (DEC-378).
 
   - Test: `check lens --level renders`; CI `check` job
-  - Since: #tbd
+  - Since: #214
 
 - RCP-453: `lens` MUST set `CLICKHOUSE_URL` from the key `url` of the Secret `clickhouse` and `CLICKHOUSE_DATABASE` from `applications.clickhouse.database`. It MUST set `LENS_PUBLIC_URL` and `LITELLM_LENS_PUBLIC_URL` from `applications.lens.public_url`, and `LENS_ADMIN_TOKEN`, `LENS_GATEWAY_SECRET` and `LITELLM_LENS_SERVICE_TOKEN` from the Secrets `lens-admin`, `lens-gateway` and `lens-service`, whose values are `applications.lens.admin_token`, `applications.lens.gateway_secret` and `applications.lens.service_token`. It MUST leave the four parameters unset (DEC-377).
 
   The compile stops with `Interpolation key ... not found` until the target sets each parameter, the three secrets as refs (RCP-19, RCP-40).
 
   - Test: `check lens --level renders`; `check lint` (RCP-262)
-  - Since: #tbd
+  - Since: #214
 
 - RCP-454: `lens` MUST include `recipes.clickhouse` and `recipes.clickhouse.keeper`, and its README MUST name `applications.clickhouse.user`, `applications.clickhouse.database` and `applications.clickhouse.password` as required parameters (RCP-51, DEC-376).
 
   - Test: `check lint` (RCP-47, RCP-261); CI `check` job, report lines `included clickhouse`
-  - Since: #tbd
+  - Since: #214
 
 - RCP-455: `lens` MUST NOT set `command` or `args` of the component `lens`, and a target that sets them MUST get them in the container (DEC-378).
 
   - Test: manual: compiled with `components.lens.command` and `components.lens.args` set in a target, the container has both
-  - Since: #tbd
+  - Since: #214
 
 - RCP-456: The `tests/smoke` of `lens` MUST require no Pod Security warning from a server-side dry run of the label `pod-security.kubernetes.io/enforce: restricted` on its namespace. From a pod of the Lens image under that profile and through the Service `lens`, it MUST get `/health/ready` and `/ui/`, get 401 from `/lens` without the admin token of `tests/target.yml` and an empty list of lenses with it. It MUST create a tracing key, send a trace with it to `/v1/traces` and list that trace with the admin token. Once the pod `clickhouse-0` was deleted and the Deployment `lens` restarted, it MUST list the trace again.
 
   The trace reaches ClickHouse only through the connection string of the Secret `clickhouse`, and Lens creates its tables with KeeperMap, so the test proves the include of RCP-454. After the restart the trace comes from the claim `data` of the included recipe.
 
   - Test: CI `check` job, report line `smoke`
-  - Since: #tbd
+  - Since: #214
 
 - AC-452 (RCP-452 to RCP-456): `check lens --level deploys` passes in CI on each Kubernetes minor, and its smoke test lists the trace after the restart. `tests/target.yml` without `applications.lens.public_url`, `admin_token`, `gateway_secret`, `service_token` or `applications.clickhouse.user`, `database` or `password` stops the compile with `Interpolation key` and that key.
 
