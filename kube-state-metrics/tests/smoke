@@ -13,7 +13,9 @@ tag=${image##*:v}
 tag=${tag%%@*}
 for _ in $(seq 30); do
   out=$(kubectl get --raw "/api/v1/namespaces/$ns/services/$deploy:http/proxy/metrics" || true)
-  grep -q '^kube_pod_info{.*namespace="kube-system".*pod="coredns-' <<<"$out" && break
+  # The pod and deployment collectors sync independently, so wait for both.
+  grep -q '^kube_pod_info{.*namespace="kube-system".*pod="coredns-' <<<"$out" &&
+    grep -Eq '^kube_deployment_status_replicas_available\{.*namespace="kube-system",deployment="coredns".*\} [1-9]' <<<"$out" && break
   sleep 2
 done
 grep -q '^kube_pod_info{.*namespace="kube-system".*pod="coredns-' <<<"$out" || { echo "no kube_pod_info for coredns through the Service" >&2; exit 1; }
