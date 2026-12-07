@@ -44,7 +44,7 @@ for _ in $(seq 60); do count content__icontains=kadet-hub 2>/dev/null && break; 
 count content__icontains=kadet-hub || fail "smoke.pdf not found through the API" paperless-ngx-0
 # The first start copied the seed into config.json and marked the setup
 # complete. config.json keeps the default provider, so the title below needs
-# the variables to win over it (RCP-423).
+# the variables to win over it (RCP-482).
 kubectl exec paperless-ngx-ai-0 -- node -e 'const c = require("/app/data/config.json");
 process.exit(c.setupCompleted && c.ai.provider !== "custom" ? 0 : 1)' ||
   fail "config.json is not the migrated seed" paperless-ngx-ai-0
