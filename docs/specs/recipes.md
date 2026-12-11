@@ -10525,7 +10525,7 @@ index for linux/amd64, linux/arm64 and windows/amd64,
 `docker.io/velero/velero-plugin-for-aws:v1.14.4` one for linux/amd64,
 linux/arm64 and linux/arm.
 
-DEC-351: `velero` renders the chart's server with the AWS plugin as the
+DEC-450: `velero` renders the chart's server with the AWS plugin as the
 init container `velero-plugin-for-aws`, and no BackupStorageLocation,
 VolumeSnapshotLocation, Schedule or Backup. The kadet-hub `velero`
 generator renders those resources, and its README points the install at
@@ -10553,7 +10553,7 @@ as on every container, and the class Explicit default of RCP-12 accepts
 it in `containers` but not in `initContainers`, so `tests/values.yaml`
 gives the chart's init container the same empty `securityContext`.
 
-DEC-352: `velero` takes the store's keys from the required parameters
+DEC-451: `velero` takes the store's keys from the required parameters
 `applications.velero.s3.access_key_id` and
 `applications.velero.s3.secret_access_key`. The recipe writes them as the
 AWS profile `default` into the key `cloud` of the Secret `velero`, which
@@ -10565,7 +10565,7 @@ so `check` accepts it as a Referenced Secret (DEC-166). With
 put its hash into the pod annotation `checksum/secret`, a value of the
 test keys that no target's keys would match.
 
-DEC-353: `velero` runs Velero 1.18.4, ahead of the chart's 1.18.2, with the
+DEC-452: `velero` runs Velero 1.18.4, ahead of the chart's 1.18.2, with the
 chart's CRDs of 1.18.2. `tests/values.yaml` sets `image.tag`, so the chart
 side runs the same image. 1.18.3 fixes the loss of PodVolumeBackup
 metadata on an fs-backup timeout, which left every fs-backup volume of the
@@ -10584,9 +10584,9 @@ release reaches the recipe with a chart release or by hand.
 |---|---|
 | Velero 1.18.2, the chart's `appVersion` | Every fix of 1.18.3 and 1.18.4 would wait for a chart release. Chart releases 12.2.1 to 12.2.5, all after 2026-09-21, kept 1.18.2. |
 | The CRDs of 1.18.4 | `check` compares the CRDs, and `restores` would differ from the chart's, a difference of no class of RCP-12. |
-| The node agent as the option `node-agent` | DEC-354. |
+| The node agent as the option `node-agent` | DEC-453. |
 
-DEC-354: `velero` renders no node agent, so file system backups with
+DEC-453: `velero` renders no node agent, so file system backups with
 Kopia, the chart's `deployNodeAgent`, are not available. Velero finds the
 agent's DaemonSet by the fixed name `node-agent` and its pods by the label
 `role=node-agent` (`pkg/nodeagent/node_agent.go` at v1.18.4). The
@@ -10603,28 +10603,28 @@ a workload name the chart renders was considered. It would change
 fs-backup with restic in 1.17, so Kopia through the node agent is the only
 uploader once it is rendered.
 
-- RCP-424: `velero` MUST run the image `docker.io/velero/velero:v1.18.4`
+- RCP-532: `velero` MUST run the image `docker.io/velero/velero:v1.18.4`
   as the Deployment `velero` with the ServiceAccount `velero-server`, the
   init container `velero-plugin-for-aws` with
   `docker.io/velero/velero-plugin-for-aws:v1.14.4`, the chart's RBAC and
   the chart's CRDs. It MUST NOT render a BackupStorageLocation,
-  VolumeSnapshotLocation, Schedule or Backup (DEC-351, DEC-353).
+  VolumeSnapshotLocation, Schedule or Backup (DEC-450, DEC-452).
 
-  - Test: `check velero --level renders` (RCP-12); RCP-426
+  - Test: `check velero --level renders` (RCP-12); RCP-534
   - Since: #197
 
-- RCP-425: `velero` MUST render the Secret `velero` whose key `cloud` is
+- RCP-533: `velero` MUST render the Secret `velero` whose key `cloud` is
   the AWS profile `default` with `applications.velero.s3.access_key_id`
   and `applications.velero.s3.secret_access_key`, and MUST leave both
-  parameters unset (DEC-352).
+  parameters unset (DEC-451).
 
   The compile stops with `Interpolation key ... not found` until the
   target sets them, as refs (RCP-19, RCP-40).
 
-  - Test: `check lint` (RCP-262); RCP-426
+  - Test: `check lint` (RCP-262); RCP-534
   - Since: #197
 
-- RCP-426: The `tests/smoke` of `velero` MUST run SeaweedFS with an S3
+- RCP-534: The `tests/smoke` of `velero` MUST run SeaweedFS with an S3
   identity of the keys of `tests/target.yml` and create a bucket there. A
   BackupStorageLocation of provider `aws` on that bucket, without
   `credential`, MUST become `Available`. A Backup of a namespace with a
@@ -10642,12 +10642,12 @@ uploader once it is rendered.
   - Test: CI `check` job, report line `smoke`
   - Since: #197
 
-- AC-424 (RCP-424 to RCP-426): `check velero --level deploys` passes in CI
+- AC-524 (RCP-532 to RCP-534): `check velero --level deploys` passes in CI
   on each Kubernetes minor. `check lint velero` passes, so the Include
   snippet without either parameter stops with `Interpolation key` and that
   key (RCP-262).
 
-Not proven: the node agent and file system backups (DEC-354), volume
+Not proven: the node agent and file system backups (DEC-453), volume
 snapshots, a store other than SeaweedFS, AWS among them, Schedules, the
 metrics on port 8085, the repository maintenance Jobs and the replacement
 of a Helm release.
@@ -11921,4 +11921,4 @@ feature's design (OQ-6).
 | cadvisor | `ghcr.io/google/cadvisor` 0.61.1, designed on the image although google/cadvisor ships a Kustomize base (DEC-466), DaemonSet as root with the node's `/`, `/sys` and `/run/containerd` read-only under Pod Security `privileged` (DEC-467), memory metrics labelled with pod, namespace and container (DEC-468), `kubernetes` generator 1.16.0, level `deploys` (RCP-551 to RCP-553) |
 | gitlab | `docker-compose.yml` of sameersbn/docker-gitlab 19.5.5 at `d03fbce`, a third party's packaging (DEC-443), `docker.io/sameersbn/gitlab` 19.5.5 for linux/amd64, root under `baseline`, includes postgresql and valkey, claim `data` at `/home/git/data`, Service `gitlab` on port 80 without SSH (DEC-444), Valkey's password through a template of `resque.yml` (DEC-445), probes on `/users/sign_in` with an hour's startup probe (DEC-446), the six `GITLAB_SECRETS_*` required, `GITLAB_ROOT_PASSWORD` optional (DEC-447), `kubernetes` generator 1.16.0, level `deploys` (RCP-523 to RCP-527) |
 | kube-state-metrics | chart `kube-state-metrics` 9.1.0 of prometheus-community/helm-charts with its defaults, kube-state-metrics 2.20.0 as a Deployment under Pod Security `restricted`, the chart's ClusterRole as `generators.kubernetes.rbac.kube-state-metrics`, collectors and rules replaceable by a target (DEC-449), `kubernetes` generator 1.16.0, level `deploys` (RCP-529 to RCP-531) |
-| velero | chart `velero` 12.2.5 of vmware-tanzu/helm-charts, Velero 1.18.4 ahead of the chart's 1.18.2 with the chart's CRDs (DEC-353), the AWS plugin 1.14.4, no locations, schedules or backups (DEC-351), S3 keys required through the Secret `velero` (DEC-352), no node agent (DEC-354), `kubernetes` generator 1.14.0, level `deploys` (RCP-424 to RCP-426) |
+| velero | chart `velero` 12.2.5 of vmware-tanzu/helm-charts, Velero 1.18.4 ahead of the chart's 1.18.2 with the chart's CRDs (DEC-452), the AWS plugin 1.14.4, no locations, schedules or backups (DEC-450), S3 keys required through the Secret `velero` (DEC-451), no node agent (DEC-453), `kubernetes` generator 1.16.0, level `deploys` (RCP-532 to RCP-534) |

@@ -2,7 +2,7 @@
 
 The Velero 1.18.4 backup server with the AWS plugin for S3-compatible
 object stores, its RBAC and its CRDs, rendered by the kadet-hub
-`kubernetes` generator 1.14.0 from the vmware-tanzu Helm chart `velero`
+`kubernetes` generator 1.16.0 from the vmware-tanzu Helm chart `velero`
 12.2.5.
 
 Source: `https://vmware-tanzu.github.io/helm-charts/velero:12.2.5@sha256:faf074aacc580ddffa63e85582cafd54b3dde018442af9623a710a3825f644b8`
@@ -14,7 +14,7 @@ tag `velero-12.2.5`, and is published only in that HTTP repository, so the
 digest is the SHA-256 of the archive its `index.yaml` lists (RCP-23 in
 [docs/specs/recipes.md](../docs/specs/recipes.md)). Velero, the plugin and
 the chart are Apache-2.0. The recipe runs `docker.io/velero/velero`
-v1.18.4, ahead of the chart's 1.18.2 (DEC-353), and
+v1.18.4, ahead of the chart's 1.18.2 (DEC-452), and
 `docker.io/velero/velero-plugin-for-aws` v1.14.4, the plugin line for
 Velero 1.18. Both images are built for amd64 and arm64.
 
@@ -84,7 +84,7 @@ validation, and such a restore runs without its filters.
 The node agent, the chart's `deployNodeAgent`, is not rendered, so file
 system backups with Kopia are not available. Velero finds the agent's
 DaemonSet by the name `node-agent`, and the recipe can render it only under
-its own name (DEC-354).
+its own name (DEC-453).
 
 The chart's hook `upgrade-crds` runs `velero install --crds-only` inside
 `helm install` and `helm upgrade`. The recipe applies the CRDs itself. These
