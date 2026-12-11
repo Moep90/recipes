@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RCP-460: the pod under Pod Security restricted, then from a pod of the
+# RCP-566: the pod under Pod Security restricted, then from a pod of the
 # headroom image through the cluster IP of the Service headroom on port 8787
 # the readiness, the token on /v1/compress and a compression, the models and
 # the tokenizer on the claim headroom-models, the state in memory, and the

@@ -1,12 +1,12 @@
 # headroom
 
-Headroom 0.43.1, a proxy that compresses the tool outputs, logs and files of an LLM request before they reach the model, with its model cache on a claim, designed in kadet-hub on the project's image and rendered by the kadet-hub `kubernetes` generator 1.14.0.
+Headroom 0.43.1, a proxy that compresses the tool outputs, logs and files of an LLM request before they reach the model, with its model cache on a claim, designed in kadet-hub on the project's image and rendered by the kadet-hub `kubernetes` generator 1.16.0.
 
 Source: `ghcr.io/headroomlabs-ai/headroom:0.43.1-nonroot@sha256:fba3d548b636511891265f0c5e5d1d901b82bdd07c913c571bcbc6f2245776b2`
 
 Level: `deploys`
 
-Headroom publishes no Helm chart or Kustomize base. Its compose files build the proxy from the Dockerfile or bind-mount the host's home, which Compose sources stop on, so the recipe is designed on the image (DEC-379 in [docs/specs/recipes.md](../docs/specs/recipes.md)). The workload follows the Dockerfile and `wiki/proxy.md` of headroomlabs-ai/headroom at v0.43.1. Headroom is Apache-2.0. The digest is that of the index for linux/amd64 and linux/arm64 of the tag `0.43.1-nonroot`, built from the commit of the tag `v0.43.1`. v0.45.0 of 2026-11-22 was the newest release on 2026-12-03.
+Headroom publishes no Helm chart or Kustomize base. Its compose files build the proxy from the Dockerfile or bind-mount the host's home, which Compose sources stop on, so the recipe is designed on the image (DEC-477 in [docs/specs/recipes.md](../docs/specs/recipes.md)). The workload follows the Dockerfile and `wiki/proxy.md` of headroomlabs-ai/headroom at v0.43.1. Headroom is Apache-2.0. The digest is that of the index for linux/amd64 and linux/arm64 of the tag `0.43.1-nonroot`, built from the commit of the tag `v0.43.1`. v0.45.0 of 2026-11-22 was the newest release on 2026-12-03.
 
 The recipe renders the Deployment `headroom` with one replica, the Service `headroom` on port 8787, the Secret `headroom` with the proxy token and the claim `headroom-models`. The pod runs as UID and GID 1000 and passes Pod Security `restricted`.
 
@@ -27,7 +27,7 @@ parameters:
 
 ## Required parameters
 
-`applications.headroom.proxy_token` is `HEADROOM_PROXY_TOKEN`, the token that a caller presents as the header `x-headroom-proxy-token` (DEC-380 in the spec). Headroom refuses to start on `--host 0.0.0.0` without one. Set it as a ref. Without it the compile stops with `Interpolation key` and its name.
+`applications.headroom.proxy_token` is `HEADROOM_PROXY_TOKEN`, the token that a caller presents as the header `x-headroom-proxy-token` (DEC-478 in the spec). Headroom refuses to start on `--host 0.0.0.0` without one. Set it as a ref. Without it the compile stops with `Interpolation key` and its name.
 
 ## Settings
 
@@ -46,13 +46,13 @@ parameters:
 
 Lists set in the target are appended to the recipe's, which is why `args` is a mapping with one key per option and value.
 
-The claim `headroom-models` holds Headroom's models, which it downloads itself (DEC-381). The Kompress model takes about 264 MB below `/data/hf` and the tokenizer about 4 MB below `/data/tiktoken`. The pod mounts a `medium: Memory` `emptyDir` at `/home/nonroot/.headroom`, where Headroom keeps its savings history, statistics and logs. That state, and what a prompt leaves in it, stays in memory and is gone with the pod. The memory counts toward the container's memory limit.
+The claim `headroom-models` holds Headroom's models, which it downloads itself (DEC-479). The Kompress model takes about 264 MB below `/data/hf` and the tokenizer about 4 MB below `/data/tiktoken`. The pod mounts a `medium: Memory` `emptyDir` at `/home/nonroot/.headroom`, where Headroom keeps its savings history, statistics and logs. That state, and what a prompt leaves in it, stays in memory and is gone with the pod. The memory counts toward the container's memory limit.
 
 The readiness probe gets `/readyz`, the path of the image's `HEALTHCHECK`, every 30 seconds. There is no liveness probe.
 
 ## Defaults and offline operation
 
-The recipe sets none of Headroom's offline variables (DEC-382). The pod therefore reaches Hugging Face for its models and `api.anthropic.com` for `/readyz`, and Headroom's anonymous upload beacon and update check are on, as upstream ships them. `/v1/compress` answers only callers inside the pod, so a caller in another pod needs `HEADROOM_COMPRESS_ALLOW_REMOTE`.
+The recipe sets none of Headroom's offline variables (DEC-480). The pod therefore reaches Hugging Face for its models and `api.anthropic.com` for `/readyz`, and Headroom's anonymous upload beacon and update check are on, as upstream ships them. `/v1/compress` answers only callers inside the pod, so a caller in another pod needs `HEADROOM_COMPRESS_ALLOW_REMOTE`.
 
 A pod without network access takes these in the target. Without `HEADROOM_SKIP_UPSTREAM_CHECK` its `/readyz` stays 503, also with `HEADROOM_OFFLINE`:
 
@@ -72,7 +72,7 @@ parameters:
           read_only: true
 ```
 
-`HEADROOM_OFFLINE` stops every connection that Headroom starts, so an empty claim stays empty and Headroom compresses without its model. Fill the claim first. The recipe has no Job for this (DEC-381). Either run the recipe once as it is, wait until `/data/hf/hub` holds the model and send one `/v1/compress` request so that `/data/tiktoken` holds the tokenizer, or copy both directories into the claim from a host that has them. Then add the settings above.
+`HEADROOM_OFFLINE` stops every connection that Headroom starts, so an empty claim stays empty and Headroom compresses without its model. Fill the claim first. The recipe has no Job for this (DEC-479). Either run the recipe once as it is, wait until `/data/hf/hub` holds the model and send one `/v1/compress` request so that `/data/tiktoken` holds the tokenizer, or copy both directories into the claim from a host that has them. Then add the settings above.
 
 ## The user
 

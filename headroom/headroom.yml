@@ -23,7 +23,7 @@ parameters:
           service_port: 8787
       service:
         type: ClusterIP
-      # The proxy refuses a bind beyond loopback without a token (DEC-380).
+      # The proxy refuses a bind beyond loopback without a token (DEC-478).
       env:
         HEADROOM_PROXY_TOKEN:
           secretKeyRef:

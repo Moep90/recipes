@@ -9962,7 +9962,7 @@ The image's label `org.opencontainers.image.revision` is
 `2d3ee51846435ef5b320eea4806af14e602b0d8c`, the commit of the tag
 `v0.43.1`.
 
-DEC-379: `headroom` is a designed recipe on
+DEC-477: `headroom` is a designed recipe on
 `ghcr.io/headroomlabs-ai/headroom:0.43.1-nonroot` (Designed recipes). The
 project ships no chart and no Kustomize base. Its `docker-compose.yml`
 builds the proxy from the repository's Dockerfile without a published
@@ -9990,7 +9990,7 @@ keeps its savings history, statistics and logs. The recipe mounts a
 `medium: Memory` `emptyDir` there, so nothing derived from a prompt
 reaches a disk and the state is gone with the pod.
 
-DEC-380: `headroom` requires `applications.headroom.proxy_token` and sets
+DEC-478: `headroom` requires `applications.headroom.proxy_token` and sets
 it as `HEADROOM_PROXY_TOKEN` through the Secret `headroom`. With
 `--host 0.0.0.0` and no token, Headroom refuses to start unless
 `HEADROOM_ALLOW_UNAUTHENTICATED_BIND=1` acknowledges that the runtime
@@ -10001,7 +10001,7 @@ the header `x-headroom-proxy-token`. The acknowledgement variable was
 considered. It would leave the proxy open to every pod in the cluster
 unless a NetworkPolicy closed it.
 
-DEC-381: `headroom` leaves model fetching out. It renders no Job and no
+DEC-479: `headroom` leaves model fetching out. It renders no Job and no
 option class, and the recipe has no equivalent of the compose profile
 `headroom-fetch`. Headroom downloads its models itself when it starts. The
 Kompress model comes from Hugging Face in the background after the start,
@@ -10022,7 +10022,7 @@ allows on one node only, and it would run the same download the proxy
 already does. Copying the files into the claim from outside is possible
 too and needs nothing from the recipe.
 
-DEC-382: `headroom` sets none of Headroom's offline variables, so its
+DEC-480: `headroom` sets none of Headroom's offline variables, so its
 defaults are upstream's. The image's startup log of 2026-12-03 reports the
 anonymous upload beacon and the subscription tracking as enabled and local
 telemetry as off. `/readyz` probes `https://api.anthropic.com` with a HEAD
@@ -10033,43 +10033,43 @@ probe. `HEADROOM_OFFLINE` also turned the beacon off, but the log still
 reported the subscription tracking as enabled, so an offline deployment
 sets `HEADROOM_NO_SUBSCRIPTION_TRACKING` too. The README lists the set.
 Offline defaults were considered. A first start could then not fetch its
-models (DEC-381), and a reader who knows the project's documentation would
+models (DEC-479), and a reader who knows the project's documentation would
 find other defaults than its own. The recipe also leaves
 `HEADROOM_COMPRESS_ALLOW_REMOTE` unset. Without it `/v1/compress` answers
 404 to every caller outside the pod (`wiki/proxy.md`), so a caller in
 another pod needs the variable, which the README names.
 
-- RCP-457: `headroom` MUST run the image of its `Source` line with the
+- RCP-563: `headroom` MUST run the image of its `Source` line with the
   arguments `--host 0.0.0.0 --port 8787` as the Deployment `headroom` with
   one replica and the strategy `Recreate`, as UID, GID and `fsGroup` 1000
-  under `security_profile: restricted` (DEC-379), with the ClusterIP
+  under `security_profile: restricted` (DEC-477), with the ClusterIP
   Service `headroom` on port 8787 and the readiness probe on `/readyz`.
 
-  - Test: `check lint` (RCP-23); RCP-460
+  - Test: `check lint` (RCP-23); RCP-566
   - Since: #213
 
-- RCP-458: `headroom` MUST set `HEADROOM_PROXY_TOKEN` from the Secret
+- RCP-564: `headroom` MUST set `HEADROOM_PROXY_TOKEN` from the Secret
   `headroom`, whose value is `applications.headroom.proxy_token`, and
-  MUST leave the parameter unset (DEC-380).
+  MUST leave the parameter unset (DEC-478).
 
   The compile stops with `Interpolation key ... not found` until the target
   sets it, as a ref (RCP-19, RCP-40).
 
-  - Test: `check lint` (RCP-262); RCP-460
+  - Test: `check lint` (RCP-262); RCP-566
   - Since: #213
 
-- RCP-459: `headroom` MUST mount the claim `headroom-models` at `/data`
+- RCP-565: `headroom` MUST mount the claim `headroom-models` at `/data`
   with `HF_HOME` at `/data/hf` and `TIKTOKEN_CACHE_DIR` at `/data/tiktoken`,
   and a `medium: Memory` `emptyDir` at `/home/nonroot/.headroom`. It MUST
   set none of the variables `HEADROOM_OFFLINE`, `HEADROOM_TELEMETRY`,
   `HEADROOM_UPDATE_CHECK`, `HEADROOM_SKIP_UPSTREAM_CHECK`,
   `HEADROOM_NO_SUBSCRIPTION_TRACKING` and `HEADROOM_COMPRESS_ALLOW_REMOTE`
-  (DEC-381, DEC-382).
+  (DEC-479, DEC-480).
 
-  - Test: `check lint` (RCP-23); RCP-460
+  - Test: `check lint` (RCP-23); RCP-566
   - Since: #213
 
-- RCP-460: The `tests/smoke` of `headroom` MUST require no Pod Security
+- RCP-566: The `tests/smoke` of `headroom` MUST require no Pod Security
   warning from a server-side dry run of the label
   `pod-security.kubernetes.io/enforce: restricted` on its namespace. From a
   pod of the headroom image and through the cluster IP of the Service
@@ -10084,21 +10084,21 @@ another pod needs the variable, which the README names.
   `tests/target.yml` sets `HEADROOM_COMPRESS_ALLOW_REMOTE`, because the
   test pod is outside the proxy's pod. The image carries `curl`, so the test
   needs no other image. Headroom writes the tokenizer at its first request
-  only (DEC-381), so the file after the replacement comes from the claim
+  only (DEC-479), so the file after the replacement comes from the claim
   and not from a fresh download.
 
   - Test: CI `check` job, report line `smoke`
   - Since: #213
 
-- RCP-461: The README of `headroom` MUST name the settings an offline
-  deployment adds (DEC-382), how a target sets the UID and `fsGroup`, how it
+- RCP-567: The README of `headroom` MUST name the settings an offline
+  deployment adds (DEC-480), how a target sets the UID and `fsGroup`, how it
   mounts the claim read-only, and how the claim is filled before the proxy
-  runs offline (DEC-381).
+  runs offline (DEC-479).
 
   - Test: manual: review
   - Since: #213
 
-- AC-457 (RCP-457 to RCP-461): `check headroom --level deploys` passes in
+- AC-533 (RCP-563 to RCP-567): `check headroom --level deploys` passes in
   CI on each Kubernetes minor, and its smoke test finds the tokenizer after
   the pod was replaced. `tests/target.yml` without
   `applications.headroom.proxy_token` stops the compile with
@@ -11375,4 +11375,4 @@ feature's design (OQ-6).
 | kube-prometheus-stack | chart `kube-prometheus-stack` 94.4.2 of prometheus-community/helm-charts, Prometheus Operator v0.95.2, Prometheus v3.16.0, Alertmanager v0.35.1, no Grafana, exporters, default rules or admission webhooks (DEC-387 to DEC-389), requires `kube-prometheus-stack-crds` (DEC-390), `kubernetes` generator 1.16.0, `prometheus-operator` generator 1.1.7, level `deploys` (RCP-467 to RCP-469) |
 | alloy | chart `alloy` 1.16.0 of grafana/helm-charts, Alloy v1.22.0 as a syslog receiver on 1514/TCP and 1514/UDP pushing to the Service `loki`, one Deployment without the PodLogs CRD and RBAC (DEC-400), reloader image by tag in `tests/values.yaml` (DEC-401), tenant `fake` (DEC-402), `kubernetes` generator 1.16.0, level `deploys` (RCP-480, RCP-481) |
 | grafana | chart `grafana` 14.7.1 of grafana-community/helm-charts, Grafana 13.3.2 without sidecars, data sources from `applications.grafana.datasources` and dashboards from the ConfigMap `grafana-dashboards-default` (DEC-440), admin password from the target (DEC-441), option `oidc` through `GF_AUTH_GENERIC_OAUTH_*` (DEC-442), `kubernetes` generator 1.16.0, level `deploys` (RCP-520 to RCP-522) |
-| headroom | `ghcr.io/headroomlabs-ai/headroom` 0.43.1-nonroot, designed on the image (DEC-379), UID 1000 under `restricted`, token from `applications.headroom.proxy_token` (DEC-380), models fetched by Headroom itself into the claim `headroom-models`, no Job (DEC-381), upstream's defaults, offline settings in the README (DEC-382), state in a memory `emptyDir`, `kubernetes` generator 1.14.0, level `deploys` (RCP-457 to RCP-461) |
+| headroom | `ghcr.io/headroomlabs-ai/headroom` 0.43.1-nonroot, designed on the image (DEC-477), UID 1000 under `restricted`, token from `applications.headroom.proxy_token` (DEC-478), models fetched by Headroom itself into the claim `headroom-models`, no Job (DEC-479), upstream's defaults, offline settings in the README (DEC-480), state in a memory `emptyDir`, `kubernetes` generator 1.16.0, level `deploys` (RCP-563 to RCP-567) |
