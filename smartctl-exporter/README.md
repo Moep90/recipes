@@ -2,7 +2,7 @@
 
 The Prometheus smartctl exporter 0.15.0 as a privileged DaemonSet that
 reports the SMART data of every node's disks, rendered by the kadet-hub
-`kubernetes` generator 1.14.0 from the prometheus-community Helm chart
+`kubernetes` generator 1.16.0 from the prometheus-community Helm chart
 `prometheus-smartctl-exporter` 0.19.2 without its PodSecurityPolicy binding.
 
 Source: `oci://ghcr.io/prometheus-community/charts/prometheus-smartctl-exporter:0.19.2@sha256:46a6b67ffcb30baf6b859aacde6bfd555ba702be1efe4d5912b1b3290f6e18bd`

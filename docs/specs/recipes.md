@@ -9969,7 +9969,7 @@ container port `http`, so it is an entry of `generators.kubernetes.services`,
 as for `jellyfin`. The ServiceMonitor and PrometheusRule are off by default
 and not part of the recipe.
 
-DEC-362: The container of `smartctl-exporter` runs privileged as root and
+DEC-486: The container of `smartctl-exporter` runs privileged as root and
 mounts the node's `/dev` at `/hostdev` as a `hostPath` volume, as the
 chart's template does without a value to change it. smartctl opens the
 device files of the disks and sends them ATA, SCSI or NVMe commands. That
@@ -9984,7 +9984,7 @@ and `hostPath` volumes, so the namespace needs the level `privileged`.
 `hostNetwork` stays off, the chart's default, and is a component key a
 target sets to scrape each node at its own address.
 
-DEC-363: `tests/values.yaml` sets `rbac.create: false`, so the recipe
+DEC-487: `tests/values.yaml` sets `rbac.create: false`, so the recipe
 renders no RoleBinding. The chart's default binds its ServiceAccount to the
 ClusterRole `rbac.podSecurityPolicy`, `unrestricted-psp`, which the chart
 does not render. It is the role through which a cluster granted the use of
@@ -9994,24 +9994,24 @@ ClusterRole of that name holds once one exists. Keeping the chart's default
 was considered. The binding would be a `rbac` entry with `cluster_role:
 unrestricted-psp`, a permission the recipe cannot name.
 
-- RCP-435: `smartctl-exporter` MUST run the image
+- RCP-574: `smartctl-exporter` MUST run the image
   `quay.io/prometheuscommunity/smartctl-exporter:v0.15.0` as the DaemonSet
   `smartctl-exporter-prometheus-smartctl-exporter-0`, privileged as UID 0
   with the node's `/dev` at `/hostdev`, and the Service and ServiceAccount
-  `smartctl-exporter-prometheus-smartctl-exporter` (DEC-362).
+  `smartctl-exporter-prometheus-smartctl-exporter` (DEC-486).
 
-  - Test: `check smartctl-exporter --level renders` (RCP-12); RCP-437
+  - Test: `check smartctl-exporter --level renders` (RCP-12); RCP-576
   - Since: #200
 
-- RCP-436: `tests/values.yaml` of `smartctl-exporter` MUST set
+- RCP-575: `tests/values.yaml` of `smartctl-exporter` MUST set
   `rbac.create: false`, and the recipe MUST render no Role, ClusterRole or
-  binding (DEC-363).
+  binding (DEC-487).
 
   - Test: `check smartctl-exporter --level renders`, permissions equal for
     no subject
   - Since: #200
 
-- RCP-437: The `tests/smoke` of `smartctl-exporter` MUST require
+- RCP-576: The `tests/smoke` of `smartctl-exporter` MUST require
   `smartctl_exporter_build_info` with the version of the DaemonSet's image
   through the Service, `smartctl_devices` above 0, and one series of
   `smartctl_device_smartctl_exit_status` for each disk it counts.
@@ -10036,7 +10036,7 @@ unrestricted-psp`, a permission the recipe cannot name.
   - Test: CI `check` job, report line `smoke`
   - Since: #200
 
-- AC-435 (RCP-435 to RCP-437): `check smartctl-exporter --level deploys`
+- AC-535 (RCP-574 to RCP-576): `check smartctl-exporter --level deploys`
   passes in CI on each Kubernetes minor.
 
 Not proven: SMART values of a failing disk, disks behind a RAID controller,
@@ -11308,4 +11308,4 @@ feature's design (OQ-6).
 | kube-prometheus-stack | chart `kube-prometheus-stack` 94.4.2 of prometheus-community/helm-charts, Prometheus Operator v0.95.2, Prometheus v3.16.0, Alertmanager v0.35.1, no Grafana, exporters, default rules or admission webhooks (DEC-387 to DEC-389), requires `kube-prometheus-stack-crds` (DEC-390), `kubernetes` generator 1.16.0, `prometheus-operator` generator 1.1.7, level `deploys` (RCP-467 to RCP-469) |
 | alloy | chart `alloy` 1.16.0 of grafana/helm-charts, Alloy v1.22.0 as a syslog receiver on 1514/TCP and 1514/UDP pushing to the Service `loki`, one Deployment without the PodLogs CRD and RBAC (DEC-400), reloader image by tag in `tests/values.yaml` (DEC-401), tenant `fake` (DEC-402), `kubernetes` generator 1.16.0, level `deploys` (RCP-480, RCP-481) |
 | grafana | chart `grafana` 14.7.1 of grafana-community/helm-charts, Grafana 13.3.2 without sidecars, data sources from `applications.grafana.datasources` and dashboards from the ConfigMap `grafana-dashboards-default` (DEC-440), admin password from the target (DEC-441), option `oidc` through `GF_AUTH_GENERIC_OAUTH_*` (DEC-442), `kubernetes` generator 1.16.0, level `deploys` (RCP-520 to RCP-522) |
-| smartctl-exporter | chart `prometheus-smartctl-exporter` 0.19.2 of prometheus-community/helm-charts without its PodSecurityPolicy binding (DEC-363), smartctl_exporter 0.15.0 as a privileged DaemonSet with the node's `/dev` under Pod Security `privileged` (DEC-362), `kubernetes` generator 1.14.0, level `deploys` (RCP-435 to RCP-437) |
+| smartctl-exporter | chart `prometheus-smartctl-exporter` 0.19.2 of prometheus-community/helm-charts without its PodSecurityPolicy binding (DEC-487), smartctl_exporter 0.15.0 as a privileged DaemonSet with the node's `/dev` under Pod Security `privileged` (DEC-486), `kubernetes` generator 1.16.0, level `deploys` (RCP-574 to RCP-576) |

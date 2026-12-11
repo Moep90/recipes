@@ -2,7 +2,7 @@
 # The exporter answers through its Service with the version of the DaemonSet's
 # image, finds at least one disk of the node, and reports the exit status of
 # smartctl for every disk it found, which needs the privileged container's
-# access to the node's devices (RCP-437).
+# access to the node's devices (RCP-576).
 set -euo pipefail
 ns=$(kubectl config view --minify -o jsonpath='{..namespace}')
 ds=smartctl-exporter-prometheus-smartctl-exporter-0
