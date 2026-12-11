@@ -2,7 +2,7 @@
 
 The Prometheus node exporter 1.12.1 as a DaemonSet on every node's host
 network, reading the node's `/proc`, `/sys` and root file system, rendered
-by the kadet-hub `kubernetes` generator 1.14.0 from the prometheus-community
+by the kadet-hub `kubernetes` generator 1.16.0 from the prometheus-community
 Helm chart `prometheus-node-exporter` 5.1.0 with its default values.
 
 Source: `oci://ghcr.io/prometheus-community/charts/prometheus-node-exporter:5.1.0@sha256:3001c54dd6248a0a31d25bb963f3d3f95ba9b7fbccd5d366f910461acf039f48`

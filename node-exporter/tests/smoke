@@ -3,7 +3,7 @@
 # image, and on every node's own address on port 9100, through the API
 # server's node proxy, with that node's name in node_uname_info, so it runs on
 # the host network. node_filesystem_size_bytes shows that it reads the node's
-# file systems below /host/root (RCP-434).
+# file systems below /host/root (RCP-539).
 set -euo pipefail
 ns=$(kubectl config view --minify -o jsonpath='{..namespace}')
 ds=node-exporter-prometheus-node-exporter
