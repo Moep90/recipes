@@ -4,7 +4,7 @@
 # kube_deployment_status_replicas_available for the Deployment coredns in
 # kube-system, so the ClusterRole lets it list and watch the cluster. Its
 # telemetry port reports kube_state_metrics_build_info with the version of the
-# Deployment's image. The pod passes Pod Security restricted (RCP-442).
+# Deployment's image. The pod passes Pod Security restricted (RCP-530).
 set -euo pipefail
 ns=$(kubectl config view --minify -o jsonpath='{..namespace}')
 deploy=kube-state-metrics

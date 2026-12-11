@@ -10434,7 +10434,7 @@ ScrapeConfig, NetworkPolicy, PodDisruptionBudget, VerticalPodAutoscaler,
 kube-rbac-proxy, custom resource state, kubeconfig Secret, autosharding and
 extra manifests are off by default and not part of the recipe.
 
-DEC-367: The ClusterRole of `kube-state-metrics` is the entry
+DEC-449: The ClusterRole of `kube-state-metrics` is the entry
 `generators.kubernetes.rbac.kube-state-metrics` with the chart's rules as a
 list, and the container's arguments are the mapping of RCP-43 with the keys
 `port` and `resources`. A target that runs fewer collectors changes
@@ -10452,17 +10452,17 @@ merged into the 28 and the ClusterRole keeps all of them.
 | An option class `recipes.kube-state-metrics.pods` with the arguments and the rule for pods | The chart takes any subset of collectors, and an option covers one subset. The README's class and target do the same in the consumer's inventory. |
 | The rules as a mapping that a target changes by key, as `args` | The generator passes `rules` through unchanged, so the ClusterRole would carry a mapping where its schema requires a list. |
 
-- RCP-441: `kube-state-metrics` MUST run the image
+- RCP-529: `kube-state-metrics` MUST run the image
   `registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0` as the
   Deployment `kube-state-metrics` with one replica, UID 65534, every
   capability dropped, a read-only root file system and the seccomp profile
   `RuntimeDefault`, with the Service of the same name on port 8080 and the
   ServiceAccount, ClusterRole and ClusterRoleBinding of the same name.
 
-  - Test: `check kube-state-metrics --level renders` (RCP-12); RCP-442
+  - Test: `check kube-state-metrics --level renders` (RCP-12); RCP-530
   - Since: #205
 
-- RCP-442: The `tests/smoke` of `kube-state-metrics` MUST require, through
+- RCP-530: The `tests/smoke` of `kube-state-metrics` MUST require, through
   the Service, `kube_pod_info` for a pod `coredns-*` and a non-zero
   `kube_deployment_status_replicas_available` for the Deployment `coredns`
   in `kube-system`. It MUST require `kube_state_metrics_build_info` with
@@ -10481,10 +10481,10 @@ merged into the 28 and the ClusterRole keeps all of them.
   - Test: CI `check` job, report line `smoke`
   - Since: #205
 
-- RCP-443: A target MUST be able to replace the `--resources` argument of
+- RCP-531: A target MUST be able to replace the `--resources` argument of
   `kube-state-metrics` by `args.resources`, add arguments by new keys of
   `args`, and replace the ClusterRole's rules with a class that sets
-  `generators.kubernetes.rbac.kube-state-metrics.rules` to `~` (DEC-367).
+  `generators.kubernetes.rbac.kube-state-metrics.rules` to `~` (DEC-449).
   The README MUST show this for pods only.
 
   The README's target compiled to the arguments `--port=8080`,
@@ -10495,16 +10495,16 @@ merged into the 28 and the ClusterRole keeps all of them.
   on kind 1.37.0, the pod served only
   `kube_pod_container_status_restarts_total`, could list pods but not
   Deployments, Nodes or Secrets, logged no `forbidden` and passed the dry
-  run of RCP-442.
+  run of RCP-530.
 
   - Test: manual: compile and deploy of the README's target
   - Since: #205
 
-- AC-441 (RCP-441, RCP-442): `check kube-state-metrics --level deploys`
+- AC-523 (RCP-529, RCP-530): `check kube-state-metrics --level deploys`
   passes in CI on each Kubernetes minor.
 
 Not proven: the opt-in collectors, custom resource state, autosharding, the
-replacement of a Helm release, and the target of RCP-443 in CI.
+replacement of a Helm release, and the target of RCP-531 in CI.
 
 ## Migration
 
@@ -11774,4 +11774,4 @@ feature's design (OQ-6).
 | grafana | chart `grafana` 14.7.1 of grafana-community/helm-charts, Grafana 13.3.2 without sidecars, data sources from `applications.grafana.datasources` and dashboards from the ConfigMap `grafana-dashboards-default` (DEC-440), admin password from the target (DEC-441), option `oidc` through `GF_AUTH_GENERIC_OAUTH_*` (DEC-442), `kubernetes` generator 1.16.0, level `deploys` (RCP-520 to RCP-522) |
 | cadvisor | `ghcr.io/google/cadvisor` 0.61.1, designed on the image although google/cadvisor ships a Kustomize base (DEC-466), DaemonSet as root with the node's `/`, `/sys` and `/run/containerd` read-only under Pod Security `privileged` (DEC-467), memory metrics labelled with pod, namespace and container (DEC-468), `kubernetes` generator 1.16.0, level `deploys` (RCP-551 to RCP-553) |
 | gitlab | `docker-compose.yml` of sameersbn/docker-gitlab 19.5.5 at `d03fbce`, a third party's packaging (DEC-443), `docker.io/sameersbn/gitlab` 19.5.5 for linux/amd64, root under `baseline`, includes postgresql and valkey, claim `data` at `/home/git/data`, Service `gitlab` on port 80 without SSH (DEC-444), Valkey's password through a template of `resque.yml` (DEC-445), probes on `/users/sign_in` with an hour's startup probe (DEC-446), the six `GITLAB_SECRETS_*` required, `GITLAB_ROOT_PASSWORD` optional (DEC-447), `kubernetes` generator 1.16.0, level `deploys` (RCP-523 to RCP-527) |
-| kube-state-metrics | chart `kube-state-metrics` 9.1.0 of prometheus-community/helm-charts with its defaults, kube-state-metrics 2.20.0 as a Deployment under Pod Security `restricted`, the chart's ClusterRole as `generators.kubernetes.rbac.kube-state-metrics`, collectors and rules replaceable by a target (DEC-367), `kubernetes` generator 1.14.0, level `deploys` (RCP-441 to RCP-443) |
+| kube-state-metrics | chart `kube-state-metrics` 9.1.0 of prometheus-community/helm-charts with its defaults, kube-state-metrics 2.20.0 as a Deployment under Pod Security `restricted`, the chart's ClusterRole as `generators.kubernetes.rbac.kube-state-metrics`, collectors and rules replaceable by a target (DEC-449), `kubernetes` generator 1.16.0, level `deploys` (RCP-529 to RCP-531) |
