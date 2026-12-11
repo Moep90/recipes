@@ -9973,8 +9973,8 @@ same index as `v0.6.2`. The repository listed no security advisory on
 No service has a `healthcheck`, and none of the three images has a
 `HEALTHCHECK`, so the recipe renders no probe. `open-archiver` depends on
 the other services without a condition, so nothing waits for them. Its
-entrypoint runs `pnpm install --frozen-lockfile --prod` and the Drizzle
-migrations, and exits when PostgreSQL does not answer. The kubelet then
+entrypoint runs the Drizzle migrations, `pnpm db:migrate`, and exits when
+PostgreSQL does not answer. The kubelet then
 restarts it until the Cluster is ready, as the `depends_on` row of Compose
 sources expects.
 
@@ -10011,15 +10011,10 @@ encryption key and S3 credentials that the compose file does not use.
 DEC-456: `open-archiver` and `open-archiver-meilisearch` run as root under
 no `security_profile`, and `open-archiver-tika` as its image's user 35002
 (Open Archiver). The compose file sets no `user`, and the images of Open
-Archiver and Meilisearch set none either. Open Archiver's production
-image carries no `node_modules`: its entrypoint installs the 661 packages
-into the root-owned `/app` and into each workspace package at every
-start. A start therefore needs `registry.npmjs.org`, and `cdn.sheetjs.com`,
-from which `pnpm-lock.yaml` takes `xlsx` as a tarball without an integrity
-hash. The README names both. A non-root user with an `emptyDir` on each
-of the five `node_modules` directories was considered. It departs from
-the compose file, and a release with another workspace package would fail
-at start.
+Archiver and Meilisearch set none either, so both run as root, as under
+Compose. Open Archiver's `/app` and Meilisearch's `/meili_data` belong
+to root in the images. A non-root user was considered. It departs from
+the compose file and was not proven on kind.
 
 - RCP-535: `open-archiver` MUST run the images of the services of its
   `Source` line as the StatefulSets `open-archiver` and

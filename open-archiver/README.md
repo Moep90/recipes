@@ -16,11 +16,6 @@ first, in a target of its own. Open Archiver and Meilisearch run as root,
 as their images set no user, so the target's namespace needs the Pod
 Security level `baseline`. Tika runs as the image's user 35002.
 
-Open Archiver's image carries no `node_modules`. Its entrypoint runs
-`pnpm install --frozen-lockfile --prod` and the database migrations at
-every start, so the pod needs the npm registry and `cdn.sheetjs.com`, from
-which `pnpm-lock.yaml` takes `xlsx`, each time it starts.
-
 ## Include
 
 ```yaml
