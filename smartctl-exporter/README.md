@@ -101,9 +101,10 @@ objects differ in three classes:
   `main`.
 
 `tests/smoke` reads `/metrics` through the Service and requires
-`smartctl_exporter_build_info` with the version of the DaemonSet's image,
-`smartctl_devices` above 0, and `smartctl_device_smartctl_exit_status` for
-each disk found. A kind node sees the devices of the host it runs on.
+`smartctl_exporter_build_info` with the version of the DaemonSet's image
+and `smartctl_devices` above 0. It reports for how many disks the
+exporter has an exit status of smartctl, since a disk of a CI runner can
+fail to open. A kind node sees the devices of the host it runs on.
 Without `privileged` the exporter finds no disk and the test fails.
 
 ## Replacing a Helm release

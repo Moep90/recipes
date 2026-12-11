@@ -9945,7 +9945,7 @@ permissions on both sides.
 Not proven: a login through an OpenID Connect provider, persistence, the
 sidecars, more than one replica, and data sources other than TestData.
 
-## smartctl exporter
+## Smartctl exporter
 
 The Prometheus smartctl exporter runs `smartctl` of smartmontools on every
 disk of the node it runs on and serves their SMART data, such as health,
@@ -10013,8 +10013,7 @@ unrestricted-psp`, a permission the recipe cannot name.
 
 - RCP-576: The `tests/smoke` of `smartctl-exporter` MUST require
   `smartctl_exporter_build_info` with the version of the DaemonSet's image
-  through the Service, `smartctl_devices` above 0, and one series of
-  `smartctl_device_smartctl_exit_status` for each disk it counts.
+  through the Service and `smartctl_devices` above 0.
 
   A kind node is a privileged container that sees the devices of its
   host, so the exporter finds the host's disks. On a workstation with two
@@ -10024,14 +10023,14 @@ unrestricted-psp`, a permission the recipe cannot name.
 
   The exporter counts every disk that `smartctl --scan` lists. It serves a
   disk's series, the exit status among them, only once a smartctl run on
-  the disk neither failed to open it nor reported an error, and until then
-  runs smartctl on it again on every scrape (`main.go` and `readjson.go`
-  at v0.15.0). The test scrapes for up to a minute until all three hold. On
-  a failure it prints the last 20 lines of the exporter's log, which name
-  the disk and smartctl's error. The first CI runs of #200 stopped at the
-  first scrape that counted a disk. On Kubernetes 1.35 that scrape had no
-  exit status for the one disk of the runner, twice, while 1.36 and 1.37
-  passed. Whether a later scrape would have had it is not known.
+  the disk neither failed to open it nor reported an error (`main.go` and
+  `readjson.go` at v0.15.0). In a CI run on 1.36 the exporter logged
+  `Device open failed` for the runner's `/dev/sda` and served no exit
+  status for it, and earlier runs on 1.35 had none for that disk either.
+  The count is what the privileged
+  container proves, so the test requires the count and reports how many
+  disks have an exit status. It scrapes for up to a minute, and on a
+  failure prints the last 20 lines of the exporter's log.
 
   - Test: CI `check` job, report line `smoke`
   - Since: #200
