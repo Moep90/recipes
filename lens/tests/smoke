@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RCP-456: the pod under Pod Security restricted, then from a pod of the lens
+# RCP-572: the pod under Pod Security restricted, then from a pod of the lens
 # image through the Service lens on port 4318 the readiness endpoint, the UI,
 # the access control, a tracing key and a trace stored in ClickHouse, and the
 # trace again after clickhouse-0 and the pod of lens restarted.

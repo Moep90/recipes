@@ -1,12 +1,12 @@
 # lens
 
-Lens 0.5.0, a service that records AI agent traces and the calls of a LiteLLM gateway and investigates them, with its storage in ClickHouse, rendered by the kadet-hub `kubernetes` generator 1.14.0 from Lens's own Helm chart.
+Lens 0.5.0, a service that records AI agent traces and the calls of a LiteLLM gateway and investigates them, with its storage in ClickHouse, rendered by the kadet-hub `kubernetes` generator 1.16.0 from Lens's own Helm chart.
 
 Source: `oci://ghcr.io/berriai/charts/lens:0.5.0@sha256:cf74775db2fe7d9bb5c3e6f1ebc7789bbee101b140dfe02c9f870debd57bf33d`
 
 Level: `deploys`
 
-The chart lives in [BerriAI/lens](https://github.com/BerriAI/lens) below `helm/lens`, and BerriAI publishes it with every release at `oci://ghcr.io/berriai/charts/lens`, versioned like the release. The recipe runs `ghcr.io/berriai/lens:0.5.0`, the chart's `appVersion`, pinned to its index for amd64 and arm64. Lens and the chart are MIT, except the directory `enterprise/` of the repository. The chart bundles a ClickHouse. The recipe leaves it out and includes the recipe `clickhouse` instead (DEC-375 and DEC-376 in [docs/specs/recipes.md](../docs/specs/recipes.md)).
+The chart lives in [BerriAI/lens](https://github.com/BerriAI/lens) below `helm/lens`, and BerriAI publishes it with every release at `oci://ghcr.io/berriai/charts/lens`, versioned like the release. The recipe runs `ghcr.io/berriai/lens:0.5.0`, the chart's `appVersion`, pinned to its index for amd64 and arm64. Lens and the chart are MIT, except the directory `enterprise/` of the repository. The chart bundles a ClickHouse. The recipe leaves it out and includes the recipe `clickhouse` instead (DEC-481 and DEC-482 in [docs/specs/recipes.md](../docs/specs/recipes.md)).
 
 The recipe renders the Deployment `lens` with one replica, the Service `lens` on port 4318 (OTLP, the API and the UI) and the Secrets `lens-admin`, `lens-gateway` and `lens-service`. The pod runs as UID and GID 65532 with a read-only root filesystem and passes Pod Security `restricted`. The included recipe renders the StatefulSet, the Service `clickhouse`, the ConfigMap, the Secret `clickhouse` and the claim `data`.
 
@@ -38,7 +38,7 @@ Pin only this recipe in the fetch inventory. The consumer workflow adds `clickho
 
 `applications.lens.public_url` is the address that browsers and agents reach Lens at, with its scheme and without a path. Lens takes it as `LENS_PUBLIC_URL`, rejects a sign-in and saves from any other origin, and uses it to build the address it shows to agents. The chart's default, `http://localhost:4318`, reaches nothing from a browser outside the pod.
 
-`applications.lens.admin_token` is the token of the administrator who signs in to the UI and of authorized API clients. `applications.lens.gateway_secret` signs the identities that a gateway delegates, and `applications.lens.service_token` authenticates the gateway's data requests. A LiteLLM gateway needs the same values as `LENS_GATEWAY_SECRET` and `LITELLM_LENS_SERVICE_TOKEN`. Each of the three must have at least 32 characters. Lens stopped at its start with a shorter admin token. Set them as refs with the backend of your choice, and generate each independently, such as with `openssl rand -hex 32`. A Lens without a gateway needs two values as well (DEC-377).
+`applications.lens.admin_token` is the token of the administrator who signs in to the UI and of authorized API clients. `applications.lens.gateway_secret` signs the identities that a gateway delegates, and `applications.lens.service_token` authenticates the gateway's data requests. A LiteLLM gateway needs the same values as `LENS_GATEWAY_SECRET` and `LITELLM_LENS_SERVICE_TOKEN`. Each of the three must have at least 32 characters. Lens stopped at its start with a shorter admin token. Set them as refs with the backend of your choice, and generate each independently, such as with `openssl rand -hex 32`. A Lens without a gateway needs two values as well (DEC-483).
 
 `applications.clickhouse.user`, `applications.clickhouse.database` and `applications.clickhouse.password` are the parameters of the included recipe `clickhouse`. Lens creates its tables in that database as that user. The password is part of a connection URL, so it must not contain URL-reserved characters. The README of `clickhouse` has the details.
 
