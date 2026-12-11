@@ -1,6 +1,6 @@
 parameters:
   # The chart's imaginary.enabled. It renders the Deployment and the Service
-  # and leaves Nextcloud's configuration to the target (DEC-350).
+  # and leaves Nextcloud's configuration to the target (DEC-485).
   components:
     nextcloud-imaginary:
       application: nextcloud

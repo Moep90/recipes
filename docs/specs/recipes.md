@@ -2180,7 +2180,7 @@ files. The rest waits for later recipes or options (OQ-12):
 | SMTP | option `mail` | the chart's `nextcloud.mail` (DEC-347) |
 | notify_push | not rendered | the chart has no support; the Client Push app needs its own daemon (nextcloud/notify_push) behind a path of the route |
 | Office | not rendered | Collabora publishes `oci://ghcr.io/collaboraonline/charts/collabora-online`; ONLYOFFICE-based servers such as Euro-Office also need RabbitMQ |
-| imaginary | option `imaginary` | the chart's `imaginary.enabled` (DEC-350); previews work without it |
+| imaginary | option `imaginary` | the chart's `imaginary.enabled` (DEC-485); previews work without it |
 | Metrics | not rendered | the chart's `metrics.enabled` can become an option |
 | Backups | not rendered | the object store, the snapshot class and the backup tool belong to the cluster; the README says how (DEC-18, RCP-64) |
 | More replicas | not rendered | the chart's `Recreate` strategy and ReadWriteOnce claims allow one pod |
@@ -2242,7 +2242,7 @@ The container runs `docker.io/h2non/imaginary:1.2.4`, the chart's default,
 pinned by digest, on port 9000 as user 1000 and with the chart's `/health`
 probes. The Service listens on port 80, as the chart's does.
 
-DEC-350: The option renders the chart's objects and does not configure
+DEC-485: The option renders the chart's objects and does not configure
 Nextcloud. The chart's `imaginary.enabled` sets no `preview_imaginary_url`
 and no preview provider, and the image has no variable for the provider
 list. `enabledPreviewProviders` is an array in `config.php`, and the
@@ -2254,7 +2254,7 @@ Rendering a ConfigMap with that list was considered. It would write a
 `*.config.php` that overrides the admin's settings, as the option `mail`
 does for the mail server, for a setting that the chart leaves alone.
 
-- RCP-423: With the option `imaginary`, `nextcloud` MUST render the
+- RCP-573: With the option `imaginary`, `nextcloud` MUST render the
   Deployment and the Service `nextcloud-imaginary` that the chart renders
   with `imaginary.enabled`. Without the option, it MUST compile to the
   same files as before the option existed.
