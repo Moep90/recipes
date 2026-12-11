@@ -9950,12 +9950,17 @@ sidecars, more than one replica, and data sources other than TestData.
 The Prometheus node exporter reads the kernel's statistics of the node it
 runs on, such as CPU, memory, file systems, network interfaces, hardware
 sensors and CPU package power, and serves them as metrics on port 9100.
-`node-exporter` deploys it from the chart `prometheus-node-exporter` 5.1.0
+`node-exporter` deploys it from the chart `prometheus-node-exporter` 6.0.0
 of prometheus-community/helm-charts, Apache-2.0, which runs node_exporter
-1.12.1 as `quay.io/prometheus/node-exporter:v1.12.1`. Chart 5.1.0 of
-2026-11-10 was the newest on 2026-11-18. node_exporter 1.13.0 came out the
-same day without a security fix, and the recipe stays on the chart's
-version. The `Source` line takes the OCI form, as for `blackbox-exporter`.
+1.13.1 as `quay.io/prometheus/node-exporter:v1.13.1`. Chart 6.0.0 of
+2026-11-22 was the newest on 2026-12-11. govulncheck 1.11.0 in binary mode,
+with its database of 2026-12-10, reports 25 vulnerabilities of the Go
+standard library in the v1.12.1 binary of chart 5.1.0, built with Go
+1.26.5, and 6 in the v1.13.1 binary, built with Go 1.27.4.
+prometheus/node_exporter#3903 asks for a release built on a fixed Go.
+Chart 6.0.0 moved the two `--collector.filesystem.*` arguments from
+`extraArgs` to the new `defaultArgs` and renders them as 5.1.0 did, so
+the recipe's `args` stay the same. The `Source` line takes the OCI form, as for `blackbox-exporter`.
 The archive that `helm pull` takes from
 `oci://ghcr.io/prometheus-community/charts/prometheus-node-exporter` has
 the SHA-256 of the release asset in the HTTP repository.
@@ -9968,8 +9973,10 @@ component's name. The chart's ServiceMonitor, PodMonitor, NetworkPolicy,
 VerticalPodAutoscaler, kube-rbac-proxy and extra manifests are off by
 default and not part of the recipe.
 
-DEC-457: `node-exporter` is the first recipe that reaches the node. Its pod
-sets `hostNetwork` and `hostPID` and mounts the node's `/proc`, `/sys` and
+DEC-457: `node-exporter` is the first recipe whose pod shares the node's
+process namespace and mounts `hostPath` volumes. `home-assistant` with
+its option `host-network` already runs on the node's network (DEC-132).
+The node-exporter pod sets `hostNetwork` and `hostPID` and mounts the node's `/proc`, `/sys` and
 `/` read-only as `hostPath` volumes below `/host`, the root with
 `mountPropagation: HostToContainer`, as the chart's defaults do. The
 exporter reports the node, not its pod, so it needs the node's process
@@ -9988,10 +9995,11 @@ runs the pod as root.
 |---|---|
 | Root by default | The chart runs as 65534, `check` compares the pod with the chart's, and root reads every file of the mounted host root. |
 | An option class `rapl` that runs the pod as root | Three keys in the target do the same, and an option would be a class the chart has no value for. |
+| The chart's `permissionInitContainer.fixes.rapl`, an init container `permission-fix` that gives the group 65534 read access to `energy_uj` | The init container runs as root, and the group read is what CVE-2020-8694 removed, for every process of group 65534 on the node. The chart renders it only when a target sets the value. |
 | `--path.rootfs=/host` with the root alone, as the image's README runs it in Docker | The chart's layout below `/host` is what `check` compares. Both report the same mount points. |
 
 - RCP-538: `node-exporter` MUST run the image
-  `quay.io/prometheus/node-exporter:v1.12.1` as the DaemonSet
+  `quay.io/prometheus/node-exporter:v1.13.1` as the DaemonSet
   `node-exporter-prometheus-node-exporter` with `hostNetwork`, `hostPID`,
   the node's `/proc`, `/sys` and `/` read-only below `/host`, UID 65534,
   and the Service and ServiceAccount of the same name (DEC-457).
@@ -11286,4 +11294,4 @@ feature's design (OQ-6).
 | kube-prometheus-stack | chart `kube-prometheus-stack` 94.4.2 of prometheus-community/helm-charts, Prometheus Operator v0.95.2, Prometheus v3.16.0, Alertmanager v0.35.1, no Grafana, exporters, default rules or admission webhooks (DEC-387 to DEC-389), requires `kube-prometheus-stack-crds` (DEC-390), `kubernetes` generator 1.16.0, `prometheus-operator` generator 1.1.7, level `deploys` (RCP-467 to RCP-469) |
 | alloy | chart `alloy` 1.16.0 of grafana/helm-charts, Alloy v1.22.0 as a syslog receiver on 1514/TCP and 1514/UDP pushing to the Service `loki`, one Deployment without the PodLogs CRD and RBAC (DEC-400), reloader image by tag in `tests/values.yaml` (DEC-401), tenant `fake` (DEC-402), `kubernetes` generator 1.16.0, level `deploys` (RCP-480, RCP-481) |
 | grafana | chart `grafana` 14.7.1 of grafana-community/helm-charts, Grafana 13.3.2 without sidecars, data sources from `applications.grafana.datasources` and dashboards from the ConfigMap `grafana-dashboards-default` (DEC-440), admin password from the target (DEC-441), option `oidc` through `GF_AUTH_GENERIC_OAUTH_*` (DEC-442), `kubernetes` generator 1.16.0, level `deploys` (RCP-520 to RCP-522) |
-| node-exporter | chart `prometheus-node-exporter` 5.1.0 of prometheus-community/helm-charts with its defaults, node_exporter 1.12.1 as a DaemonSet with `hostNetwork`, `hostPID` and the node's `/proc`, `/sys` and `/` below `/host` under Pod Security `privileged` (DEC-457), `kubernetes` generator 1.16.0, level `deploys` (RCP-538, RCP-539) |
+| node-exporter | chart `prometheus-node-exporter` 6.0.0 of prometheus-community/helm-charts with its defaults, node_exporter 1.13.1 as a DaemonSet with `hostNetwork`, `hostPID` and the node's `/proc`, `/sys` and `/` below `/host` under Pod Security `privileged` (DEC-457), `kubernetes` generator 1.16.0, level `deploys` (RCP-538, RCP-539) |

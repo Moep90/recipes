@@ -1,19 +1,19 @@
 # node-exporter
 
-The Prometheus node exporter 1.12.1 as a DaemonSet on every node's host
+The Prometheus node exporter 1.13.1 as a DaemonSet on every node's host
 network, reading the node's `/proc`, `/sys` and root file system, rendered
 by the kadet-hub `kubernetes` generator 1.16.0 from the prometheus-community
-Helm chart `prometheus-node-exporter` 5.1.0 with its default values.
+Helm chart `prometheus-node-exporter` 6.0.0 with its default values.
 
-Source: `oci://ghcr.io/prometheus-community/charts/prometheus-node-exporter:5.1.0@sha256:3001c54dd6248a0a31d25bb963f3d3f95ba9b7fbccd5d366f910461acf039f48`
+Source: `oci://ghcr.io/prometheus-community/charts/prometheus-node-exporter:6.0.0@sha256:2aa616939694c8d9f8a8de15a0cef2c1d5ce898968a8585874acd86bcfb3e66f`
 
 Level: `deploys`
 
 The chart comes from [prometheus-community/helm-charts](https://github.com/prometheus-community/helm-charts),
-tag `prometheus-node-exporter-5.1.0`. Its HTTP repository
+tag `prometheus-node-exporter-6.0.0`. Its HTTP repository
 `https://prometheus-community.github.io/helm-charts` serves the same
 archive, SHA-256
-`908fb55ede2c340c64cd643bc6352ce46f3cbc94663014033b0b321a5013a0b8`. The
+`9e5f54b9e5cd8ff8938a3b46fb10f972f6e384aaf83668d4970bf3ee3d025e87`. The
 chart and the exporter are Apache-2.0. The image is a multi-arch index for
 amd64, arm64, arm/v7, ppc64le, riscv64 and s390x.
 
@@ -49,7 +49,7 @@ No parameter has to be set.
 | Chart value | Inventory |
 |---|---|
 | `image.tag` | `<c>.image`, tag and digest |
-| `extraArgs` | `<c>.args.<key>`, such as `textfile: --collector.textfile.directory=/host/root/var/lib/node-exporter` |
+| `defaultArgs`, `extraArgs` | `<c>.args.<key>`, such as `textfile: --collector.textfile.directory=/host/root/var/lib/node-exporter` |
 | `service.port`, `service.targetPort` | `<c>.ports.metrics.service_port` and `<c>.args.listen-address` |
 | `resources` | `<c>.resources` |
 | `hostNetwork`, `hostPID` | `<c>.host_network`, `<c>.host_pid` |
@@ -84,6 +84,11 @@ VerticalPodAutoscaler, kube-rbac-proxy with its ClusterRole, binding and
 ConfigMap, Endpoints and extra manifests are off by default and not part
 of the recipe. A ServiceMonitor or PodMonitor needs the CRDs of the
 Prometheus Operator, which `check` does not install.
+
+The chart's `permissionInitContainer.fixes.rapl`, off by default, is not
+rendered either. Its init container runs as root and makes `energy_uj`
+readable by the group 65534, the read access CVE-2020-8694 removed, for
+every process of that group on the node (DEC-457).
 
 ## Proof
 
