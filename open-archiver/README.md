@@ -1,7 +1,7 @@
 # open-archiver
 
 Open Archiver 0.6.2, a self-hosted email archive with full-text search,
-rendered by the kadet-hub `kubernetes` generator 1.14.0 from its Docker
+rendered by the kadet-hub `kubernetes` generator 1.16.0 from its Docker
 Compose file. PostgreSQL and Valkey are the included recipes `postgresql`
 and `valkey`, Meilisearch and Apache Tika run as components.
 

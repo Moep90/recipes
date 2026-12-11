@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RCP-440: from a pod of the Meilisearch image and through the Services, the
+# RCP-537: from a pod of the Meilisearch image and through the Services, the
 # setup of the first admin, a login, Meilisearch through Open Archiver's
 # index overview, Tika's version, the scheduler's jobs in Valkey, and the
 # login again after the pod open-archiver-0 was replaced.
