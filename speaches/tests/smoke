@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RCP-466: the pod under Pod Security restricted, then from a pod of the
+# RCP-562: the pod under Pod Security restricted, then from a pod of the
 # speaches image through the cluster IP of the Service speaches on port 8000
 # /health, the built-in model, a voice copied into the claim and synthesized as
 # WAV, and the voice again after the pod restarted.
