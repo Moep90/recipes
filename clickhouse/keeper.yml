@@ -1,6 +1,6 @@
 # The file lens-keeper.xml of the template _clickhouse.tpl of BerriAI/lens
 # helm/lens 0.5.0, MIT (keeper.yml.LICENSE). One ClickHouse server with its own
-# Keeper, which Lens's KeeperMap tables need (DEC-372).
+# Keeper, which Lens's KeeperMap tables need (DEC-470).
 parameters:
   components:
     clickhouse:

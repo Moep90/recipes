@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RCP-449: the pod under Pod Security restricted, then from a pod of the
+# RCP-556: the pod under Pod Security restricted, then from a pod of the
 # clickhouse image through the Service clickhouse the HTTP and native ports,
 # the user of tests/target.yml, a table and a KeeperMap table, and both again
 # after clickhouse-0 restarted.

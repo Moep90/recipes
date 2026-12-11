@@ -1,12 +1,12 @@
 # clickhouse
 
-ClickHouse 26.9.6.6, a column-oriented SQL database server, as one StatefulSet with a claim, designed on the project's image and rendered by the kadet-hub `kubernetes` generator 1.14.0.
+ClickHouse 26.9.6.6, a column-oriented SQL database server, as one StatefulSet with a claim, designed on the project's image and rendered by the kadet-hub `kubernetes` generator 1.16.0.
 
 Source: `docker.io/clickhouse/clickhouse-server:26.9.6.6@sha256:eb4870e7ca7ed70c259eebfcfbee6cf797017f6b5436c2926bbbfe3d4d28486e`
 
 Level: `deploys`
 
-ClickHouse publishes no chart, Kustomize base or compose file for the server. At v26.9.6.6, its repository root and `docker/` hold Dockerfiles and sources, and a code search found no `Chart.yaml`, `kustomization.yaml`, `compose.yaml` or `docker-compose.yml`. The recipe is therefore designed on the image (DEC-371 in [docs/specs/recipes.md](../docs/specs/recipes.md)). The image is ClickHouse's own, Apache-2.0. The digest is the index for linux/amd64 and linux/arm64. The settings follow the `clickhouse` services of BerriAI/lens `deploy/lens/compose.yaml` at v0.5.0 and of its Helm chart, without Lens's credentials container.
+ClickHouse publishes no chart, Kustomize base or compose file for the server. At v26.9.6.6, its repository root and `docker/` hold Dockerfiles and sources, and a code search found no `Chart.yaml`, `kustomization.yaml`, `compose.yaml` or `docker-compose.yml`. The recipe is therefore designed on the image (DEC-469 in [docs/specs/recipes.md](../docs/specs/recipes.md)). The image is ClickHouse's own, Apache-2.0. The digest is the index for linux/amd64 and linux/arm64. The settings follow the `clickhouse` services of BerriAI/lens `deploy/lens/compose.yaml` at v0.5.0 and of its Helm chart, without Lens's credentials container.
 
 The recipe renders the StatefulSet `clickhouse` with one replica, the Service `clickhouse` on 8123 (HTTP) and 9000 (native), the ConfigMap `clickhouse` for `config.d`, the Secret `clickhouse` and the claim `data`. The pod runs as UID and GID 101 and passes Pod Security `restricted`.
 
@@ -27,13 +27,13 @@ parameters:
       password: <ref>
 ```
 
-Add `recipes.clickhouse.keeper` below `recipes.clickhouse` for a ClickHouse with its own Keeper, which KeeperMap tables need (DEC-372).
+Add `recipes.clickhouse.keeper` below `recipes.clickhouse` for a ClickHouse with its own Keeper, which KeeperMap tables need (DEC-470).
 
 ## Required parameters
 
 `applications.clickhouse.user` and `applications.clickhouse.database` name the user and the database that the image's entrypoint creates on the first start (`CLICKHOUSE_USER`, `CLICKHOUSE_DB`). The user gets access management, so it may grant rights on its own.
 
-`applications.clickhouse.password` is the user's password (`CLICKHOUSE_PASSWORD`). Set it as a ref. The recipe puts it into the Secret `clickhouse`, key `password`. The key `url` of that Secret holds `http://<user>:<password>@clickhouse:8123` for clients that take one connection string (DEC-373). The password is part of a URL there, so it must not contain characters that a URL reserves, such as `@`, `:`, `/`, `?` or `#`. A hex or alphanumeric password is safe.
+`applications.clickhouse.password` is the user's password (`CLICKHOUSE_PASSWORD`). Set it as a ref. The recipe puts it into the Secret `clickhouse`, key `password`. The key `url` of that Secret holds `http://<user>:<password>@clickhouse:8123` for clients that take one connection string (DEC-471). The password is part of a URL there, so it must not contain characters that a URL reserves, such as `@`, `:`, `/`, `?` or `#`. A hex or alphanumeric password is safe.
 
 Without one of them the compile stops with `Interpolation key '<key>' not found`.
 
@@ -59,11 +59,11 @@ The recipe runs one server. Without replication, a second replica of the Statefu
 
 ### Pod Security
 
-The image's entrypoint starts as root by default and switches to the user `clickhouse`. The recipe starts it as UID 101 under `security_profile: restricted`, which sets a numeric non-root user, no privilege escalation, all capabilities dropped and the seccomp profile `RuntimeDefault`. Started as a user other than root, the entrypoint skips its `chown` and runs the server as the user it already is (DEC-374). It writes to `/var/lib/clickhouse`, which `fsGroup` opens on the claim, and to `/var/log/clickhouse-server`, `/etc/clickhouse-server/users.d` and `/tmp`, which the image makes writable for everyone. The root filesystem stays writable for that reason.
+The image's entrypoint starts as root by default and switches to the user `clickhouse`. The recipe starts it as UID 101 under `security_profile: restricted`, which sets a numeric non-root user, no privilege escalation, all capabilities dropped and the seccomp profile `RuntimeDefault`. Started as a user other than root, the entrypoint skips its `chown` and runs the server as the user it already is (DEC-472). It writes to `/var/lib/clickhouse`, which `fsGroup` opens on the claim, and to `/var/log/clickhouse-server`, `/etc/clickhouse-server/users.d` and `/tmp`, which the image makes writable for everyone. The root filesystem stays writable for that reason.
 
 ### The directory config.d
 
-The recipe mounts the ConfigMap `clickhouse` as the directory `/etc/clickhouse-server/config.d`, so a file that a target adds to `components.clickhouse.config_maps.config.data` becomes a file there. ClickHouse merges the files in alphabetical order, and a later file overrides an earlier one. The mount hides the image's `docker_related_config.xml`, whose `listen_host` entries the recipe's `listen.xml` repeats (DEC-372). An example, for system log tables that expire after 7 days:
+The recipe mounts the ConfigMap `clickhouse` as the directory `/etc/clickhouse-server/config.d`, so a file that a target adds to `components.clickhouse.config_maps.config.data` becomes a file there. ClickHouse merges the files in alphabetical order, and a later file overrides an earlier one. The mount hides the image's `docker_related_config.xml`, whose `listen_host` entries the recipe's `listen.xml` repeats (DEC-470). An example, for system log tables that expire after 7 days:
 
 ```yaml
 parameters:
