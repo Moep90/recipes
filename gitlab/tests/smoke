@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# What docker-compose.yml sets up (RCP-39, RCP-431): the pods under Pod
+# What docker-compose.yml sets up (RCP-39, RCP-527): the pods under Pod
 # Security baseline, then from a pod of the gitlab image through the cluster
 # IP of the Service gitlab on port 80 the sign-in page, a login as root whose
 # session GitLab keeps in Valkey, a push over HTTP that creates a project

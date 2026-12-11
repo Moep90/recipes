@@ -6,7 +6,7 @@ parameters:
       # linux/amd64 only: sameersbn/gitlab is built for no other platform.
       # renovate: upstream
       image: docker.io/sameersbn/gitlab:19.5.5@sha256:65b58defc2d1bf864b32532a28a848f88e6459ab7dcee43ba046c19ff1e9db04
-      # Port 80 of nginx only, no SSH (DEC-356).
+      # Port 80 of nginx only, no SSH (DEC-444).
       ports:
         http:
           service_port: 80
@@ -37,7 +37,7 @@ parameters:
             key: dbname
         REDIS_HOST: valkey
         REDIS_PORT: "6379"
-        # Read by the template of resque.yml below (DEC-357).
+        # Read by the template of resque.yml below (DEC-445).
         REDIS_PASSWORD:
           secretKeyRef:
             name: valkey-auth
@@ -47,7 +47,7 @@ parameters:
         GITLAB_HTTPS: "false"
         SSL_SELF_SIGNED: "false"
         GITLAB_HOST: ${applications.gitlab.host}
-        # Empty: 80, or 443 with GITLAB_HTTPS, and 22 (DEC-356).
+        # Empty: 80, or 443 with GITLAB_HTTPS, and 22 (DEC-444).
         GITLAB_PORT: ""
         GITLAB_SSH_PORT: ""
         GITLAB_RELATIVE_URL_ROOT: ""
@@ -150,7 +150,7 @@ parameters:
             GITLAB_SECRETS_ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT:
               value: ${applications.gitlab.active_record_encryption_key_derivation_salt}
       # The image's template of resque.yml with Valkey's password, which
-      # GitLab reads through ERB from REDIS_PASSWORD (DEC-357). The image
+      # GitLab reads through ERB from REDIS_PASSWORD (DEC-445). The image
       # copies the template at start and fills in the {{...}} from REDIS_HOST,
       # REDIS_PORT and REDIS_DB_NUMBER.
       config_maps:
@@ -164,7 +164,7 @@ parameters:
                 production:
                   url: redis://:<%= ERB::Util.url_encode(ENV["REDIS_PASSWORD"]) %>@{{REDIS_HOST}}:{{REDIS_PORT}}/{{REDIS_DB_NUMBER}}
       # /users/sign_in on port http in place of the compose file's
-      # healthcheck (DEC-358), with its interval, timeout and retries. The
+      # healthcheck (DEC-446), with its interval, timeout and retries. The
       # startup probe holds back the readiness probe for up to an hour, while
       # the first start sets up the database.
       healthcheck:

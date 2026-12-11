@@ -1294,8 +1294,8 @@ What the table does not map is a gap, and so is each of these:
   writes there, for navidrome (DEC-215). Revised in #141: `-h 127.0.0.1`
   for a `pg_isready` health check, for miniflux (DEC-334).
   Revised in #198: `gitlab` keeps nginx's port 80 as its
-  Service port and renders no SSH port (DEC-356), and probes
-  `/users/sign_in` in place of its `healthcheck` (DEC-358), exceptions
+  Service port and renders no SSH port (DEC-444), and probes
+  `/users/sign_in` in place of its `healthcheck` (DEC-446), exceptions
   for one recipe.
 
   - Test: manual: review against the compose file
@@ -2419,7 +2419,7 @@ nothing, and a superuser runs the statement by hand. `tests/target.yml`
 includes it after `earthdistance`, and `tests/values.yaml` lists the
 statement third.
 
-- RCP-432: With the option `createdb`, `postgresql` MUST render its Cluster
+- RCP-528: With the option `createdb`, `postgresql` MUST render its Cluster
   with `ALTER ROLE <owner> CREATEDB` in
   `bootstrap.initdb.postInitApplicationSQL`, and without it MUST NOT. Its
   `tests/smoke` MUST, as the owner, require `rolcreatedb` in `pg_roles`.
@@ -2428,7 +2428,7 @@ statement third.
     manual: a compile of `tests/target.yml` without the option
   - Since: #198
 
-- AC-426 (RCP-432): `check postgresql --level deploys` passes in CI on each
+- AC-522 (RCP-528): `check postgresql --level deploys` passes in CI on each
   Kubernetes minor, and its smoke test reports that `app` may create
   databases.
 
@@ -10121,7 +10121,7 @@ listed 980 tags of `sameersbn/gitlab` on 2026-11-18, fewer than the 1000
 past which Renovate gets no release timestamps, so the image needs no
 package rule yet.
 
-DEC-355: `gitlab` takes `docker-compose.yml` at the root of
+DEC-443: `gitlab` takes `docker-compose.yml` at the root of
 sameersbn/docker-gitlab at the tag `19.5.5`, SHA-256
 `bbffbaf5513e923529fbb157dd0186b7e2874503e7048d8535c9effa8eacf31a`, which
 runs `sameersbn/gitlab:19.5.5`. That is a third party's packaging of
@@ -10146,7 +10146,7 @@ The service `gitlab` becomes the StatefulSet `gitlab` with the claim
 template `data` at `/home/git/data`, the compose file's named volume
 `gitlab-data`, so its claim is `data-gitlab-0`. The services `postgresql`
 and `redis` become the included recipes `postgresql`, with its option
-`createdb` (DEC-360), and `valkey` (DEC-20). GitLab reads the database's
+`createdb` (DEC-448), and `valkey` (DEC-20). GitLab reads the database's
 host, name, user and password from the Secret `<cluster>-app` of
 `postgresql`, where the compose file sets `postgresql`,
 `gitlabhq_production`, `gitlab` and `password`. GitLab 19.5.5 needs
@@ -10182,7 +10182,7 @@ Without the three `GITLAB_SECRETS_ACTIVE_RECORD_ENCRYPTION_*`, GitLab
 generates new keys at each start, and its README warns that the data
 encrypted with the old ones becomes unreadable.
 
-DEC-356: `gitlab` renders nginx's port 80 as the port `http` and the
+DEC-444: `gitlab` renders nginx's port 80 as the port `http` and the
 Service `gitlab` on port 80, and no port for SSH. The compose file
 publishes port 80 as 10080 and sshd's port 22 as 10022, and sets
 `GITLAB_PORT` and `GITLAB_SSH_PORT` to those host ports for the URLs that
@@ -10196,7 +10196,7 @@ is the compose file's host port, which says nothing in a cluster. An
 option `ssh` was considered too. It would add the port that a target sets
 as `components.gitlab.ports.ssh` as well.
 
-DEC-357: GitLab authenticates to Valkey with the password of `valkey`,
+DEC-445: GitLab authenticates to Valkey with the password of `valkey`,
 which it reads from `REDIS_PASSWORD` through a template of `resque.yml`
 that the ConfigMap `gitlab` mounts over the image's. The image has no
 setting for a Redis password. Its template
@@ -10228,7 +10228,7 @@ a moved installation brings along. Without the template, on kind,
 `/users/sign_in` answered 500 with `NOAUTH Authentication required`, and
 the pod did not become ready.
 
-DEC-358: `gitlab` gets `/users/sign_in` on port `http` as its readiness
+DEC-446: `gitlab` gets `/users/sign_in` on port `http` as its readiness
 probe, with the compose file's interval of 5 minutes, timeout of 10
 seconds and 3 retries, and as its startup probe every 10 seconds with up
 to 360 failures, an hour. The compose file's `healthcheck` runs
@@ -10259,7 +10259,7 @@ The hour leaves room for slower nodes and for the migrations of an
 upgrade on a large database. There is no liveness probe, as for a compose
 `healthcheck`.
 
-DEC-359: `gitlab` leaves `GITLAB_ROOT_PASSWORD` unset and requires no
+DEC-447: `gitlab` leaves `GITLAB_ROOT_PASSWORD` unset and requires no
 parameter for it. The compose file sets it empty, and GitLab then gives
 `root` a random password that it does not print
 (`db/fixtures/production/003_admin.rb`). GitLab reads the variable only in
@@ -10270,7 +10270,7 @@ task `gitlab:password:reset`. A required parameter, as `linkding` and
 `gotify` have for their first user (DEC-341, DEC-344), was considered. It
 would be a credential that every moved installation sets without effect.
 
-DEC-360: `gitlab` includes `postgresql` with its option `createdb`, so
+DEC-448: `gitlab` includes `postgresql` with its option `createdb`, so
 the owner `app` may create databases (PostgreSQL with pgvector). The
 image's `gitlab:setup` runs Rails' `db:create`, which stopped the first
 start on kind without the attribute, although the database existed. The
@@ -10279,7 +10279,7 @@ GitLab would own its tables as superuser. A target-level
 `postInitApplicationSQL` was considered too. Every new installation would
 have to know it, while the option is one class line in the recipe.
 
-- RCP-427: The `Source` line of `gitlab` MUST name `docker-compose.yml` of
+- RCP-523: The `Source` line of `gitlab` MUST name `docker-compose.yml` of
   sameersbn/docker-gitlab at the commit of the tag `<version>`, with the
   file's SHA-256, and `gitlab` MUST run `docker.io/sameersbn/gitlab` with
   that tag, pinned to the digest of its linux/amd64 image.
@@ -10290,19 +10290,19 @@ have to know it, while the option is one class line in the recipe.
   - Test: `check lint`; CI `check` job, report line `compose`
   - Since: #198
 
-- RCP-428: `gitlab` MUST run the StatefulSet `gitlab` with one claim
+- RCP-524: `gitlab` MUST run the StatefulSet `gitlab` with one claim
   template, `data`, at `/home/git/data`, the container port 80 named
   `http`, the Service `gitlab` of type `ClusterIP` on port 80 and no port
-  22 (DEC-356), and the probes of DEC-358.
+  22 (DEC-444), and the probes of DEC-446.
 
   A target that moves an installation prepares the claim `data-gitlab-0`
   and routes to the Service by these names.
 
-  - Test: `check lint`; RCP-431
+  - Test: `check lint`; RCP-527
   - Since: #198
 
-- RCP-429: `gitlab` MUST include `postgresql` with its option `createdb`
-  (DEC-360). It MUST set each variable of the compose service
+- RCP-525: `gitlab` MUST include `postgresql` with its option `createdb`
+  (DEC-448). It MUST set each variable of the compose service
   `gitlab`'s `environment` with its value, except `SMTP_PASS`, `IMAP_PASS`,
   `GITLAB_ROOT_PASSWORD` and the OAuth providers' secrets. `DB_HOST`,
   `DB_NAME`, `DB_USER` and `DB_PASS` MUST come from the Secret
@@ -10310,10 +10310,10 @@ have to know it, while the option is one class line in the recipe.
   `GITLAB_HOST` MUST be `applications.gitlab.host`, and `GITLAB_PORT` and
   `GITLAB_SSH_PORT` MUST be empty.
 
-  - Test: manual: review against the compose file; RCP-431
+  - Test: manual: review against the compose file; RCP-527
   - Since: #198
 
-- RCP-430: `gitlab` MUST set the six `GITLAB_SECRETS_*` from the Secret
+- RCP-526: `gitlab` MUST set the six `GITLAB_SECRETS_*` from the Secret
   `gitlab`, whose values are `applications.gitlab.db_key_base`,
   `.secret_key_base`, `.otp_key_base`,
   `.active_record_encryption_primary_key`,
@@ -10321,15 +10321,15 @@ have to know it, while the option is one class line in the recipe.
   `.active_record_encryption_key_derivation_salt`, and MUST leave these
   parameters and `applications.gitlab.host` unset. It MUST set
   `REDIS_PASSWORD` from the Secret `valkey-auth` and mount the template of
-  DEC-357 over the image's `resque.yml`.
+  DEC-445 over the image's `resque.yml`.
 
   The compile stops with `Interpolation key ... not found` until the target
   sets each parameter, the six keys as refs (RCP-19, RCP-40).
 
-  - Test: `check lint` (RCP-262); RCP-431
+  - Test: `check lint` (RCP-262); RCP-527
   - Since: #198
 
-- RCP-431: The `tests/smoke` of `gitlab` MUST require no Pod Security
+- RCP-527: The `tests/smoke` of `gitlab` MUST require no Pod Security
   warning from a server-side dry run of the label
   `pod-security.kubernetes.io/enforce: baseline` on its namespace. From a
   pod of the gitlab image and through the cluster IP of the Service
@@ -10341,7 +10341,7 @@ have to know it, while the option is one class line in the recipe.
   clone `root/smoke` again.
 
   GitLab keeps its sessions in Valkey, so the login needs the password of
-  DEC-357. `tests/target.yml` sets a Valkey password with `:`, `@` and `/`,
+  DEC-445. `tests/target.yml` sets a Valkey password with `:`, `@` and `/`,
   which the URL carries only encoded. The push needs Workhorse, Gitaly and
   the database. After the restart the repository comes from
   `/home/git/data/repositories` on the claim `data`.
@@ -10349,7 +10349,7 @@ have to know it, while the option is one class line in the recipe.
   - Test: CI `check` job, report line `smoke`
   - Since: #198
 
-- AC-425 (RCP-427 to RCP-431): `check gitlab --level deploys` passes in CI
+- AC-521 (RCP-523 to RCP-527): `check gitlab --level deploys` passes in CI
   on each Kubernetes minor, and its smoke test clones `root/smoke` after
   the restart. `tests/target.yml` without one of the parameters of
   `recipe.yaml` stops the compile with `Interpolation key` and that key.
@@ -11571,7 +11571,7 @@ feature's design (OQ-6).
 | cnpg | chart `cloudnative-pg` 0.29.1, CloudNativePG 1.30.1, `kubernetes` generator 1.16.0, level `deploys` |
 | postgresql option `pgvector` | `recipes.postgresql.pgvector`, `CREATE EXTENSION IF NOT EXISTS vector` in `bootstrap.initdb.postInitApplicationSQL`, pgvector 0.8.7 of the pinned image (RCP-100, RCP-101) |
 | postgresql option `earthdistance` | `recipes.postgresql.earthdistance`, `CREATE EXTENSION IF NOT EXISTS earthdistance CASCADE` in the same list, with `cube` (RCP-102) |
-| postgresql option `createdb` | `recipes.postgresql.createdb`, `ALTER ROLE <owner> CREATEDB` in the same list, for GitLab's `db:create` (RCP-432) |
+| postgresql option `createdb` | `recipes.postgresql.createdb`, `ALTER ROLE <owner> CREATEDB` in the same list, for GitLab's `db:create` (RCP-528) |
 | `gateway-api` | cloud-provider-kind 0.12.0, Gateway API 1.6.1 standard CRDs, Gateway `gateway/gateway`, listener `http` |
 | keycloak-operator | chart `keycloak-operator-helm` 26.8.1 of keycloak/keycloak, Keycloak Operator 26.8.1, cluster-wide, CRDs of keycloak/keycloak-k8s-resources 26.8.1, level `deploys` |
 | keycloak | `quay.io/keycloak/keycloak` 26.8.1, `keycloak` generator 1.1.2, `certmanager` generator 1.1.0, includes postgresql, requires `keycloak-operator`, `cert-manager` and `gateway-api`, level `deploys` |
@@ -11627,4 +11627,4 @@ feature's design (OQ-6).
 | alloy | chart `alloy` 1.16.0 of grafana/helm-charts, Alloy v1.22.0 as a syslog receiver on 1514/TCP and 1514/UDP pushing to the Service `loki`, one Deployment without the PodLogs CRD and RBAC (DEC-400), reloader image by tag in `tests/values.yaml` (DEC-401), tenant `fake` (DEC-402), `kubernetes` generator 1.16.0, level `deploys` (RCP-480, RCP-481) |
 | grafana | chart `grafana` 14.7.1 of grafana-community/helm-charts, Grafana 13.3.2 without sidecars, data sources from `applications.grafana.datasources` and dashboards from the ConfigMap `grafana-dashboards-default` (DEC-440), admin password from the target (DEC-441), option `oidc` through `GF_AUTH_GENERIC_OAUTH_*` (DEC-442), `kubernetes` generator 1.16.0, level `deploys` (RCP-520 to RCP-522) |
 | cadvisor | `ghcr.io/google/cadvisor` 0.61.1, designed on the image although google/cadvisor ships a Kustomize base (DEC-466), DaemonSet as root with the node's `/`, `/sys` and `/run/containerd` read-only under Pod Security `privileged` (DEC-467), memory metrics labelled with pod, namespace and container (DEC-468), `kubernetes` generator 1.16.0, level `deploys` (RCP-551 to RCP-553) |
-| gitlab | `docker-compose.yml` of sameersbn/docker-gitlab 19.5.5 at `d03fbce`, a third party's packaging (DEC-355), `docker.io/sameersbn/gitlab` 19.5.5 for linux/amd64, root under `baseline`, includes postgresql and valkey, claim `data` at `/home/git/data`, Service `gitlab` on port 80 without SSH (DEC-356), Valkey's password through a template of `resque.yml` (DEC-357), probes on `/users/sign_in` with an hour's startup probe (DEC-358), the six `GITLAB_SECRETS_*` required, `GITLAB_ROOT_PASSWORD` optional (DEC-359), `kubernetes` generator 1.14.0, level `deploys` (RCP-427 to RCP-431) |
+| gitlab | `docker-compose.yml` of sameersbn/docker-gitlab 19.5.5 at `d03fbce`, a third party's packaging (DEC-443), `docker.io/sameersbn/gitlab` 19.5.5 for linux/amd64, root under `baseline`, includes postgresql and valkey, claim `data` at `/home/git/data`, Service `gitlab` on port 80 without SSH (DEC-444), Valkey's password through a template of `resque.yml` (DEC-445), probes on `/users/sign_in` with an hour's startup probe (DEC-446), the six `GITLAB_SECRETS_*` required, `GITLAB_ROOT_PASSWORD` optional (DEC-447), `kubernetes` generator 1.16.0, level `deploys` (RCP-523 to RCP-527) |
