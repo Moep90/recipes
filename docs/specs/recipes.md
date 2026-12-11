@@ -9957,7 +9957,7 @@ for linux/amd64 and linux/arm64. The image reports the revision `ddc2d54`
 in `cadvisor_version_info`, the commit of the tag v0.61.1. google/cadvisor
 had published no security advisory by 2026-11-28.
 
-DEC-368: `cadvisor` is a designed recipe on the image (Designed recipes),
+DEC-466: `cadvisor` is a designed recipe on the image (Designed recipes),
 although google/cadvisor ships a Kustomize base in `deploy/kubernetes/base`.
 `check` takes no Kustomize source (RCP-23), and DEC-15 kept kustomize out
 of `check` and the registry gate. The base at the tag v0.61.1 also runs
@@ -9974,12 +9974,12 @@ credentials.
 | The Kustomize base as the source | `check` and the gate would need kustomize (DEC-15), and the base runs 0.54.0 at the tag v0.61.1. |
 | A chart of a third party | DEC-11 rejects it. google/cadvisor ships no chart. |
 
-DEC-369: `cadvisor` mounts the node's `/`, `/sys` and `/run/containerd`
+DEC-467: `cadvisor` mounts the node's `/`, `/sys` and `/run/containerd`
 read-only as `hostPath` volumes and nothing else. The base also mounts
 `/var/run`, `/var/lib/docker` and `/dev/disk`. The first two are the paths
 of the Docker runtime, which the kubelet has not had built in since
 Kubernetes 1.24. `/dev/disk` names the devices of disk metrics, which the
-recipe does not enable (DEC-370). In `/run/containerd` cAdvisor finds the
+recipe does not enable (DEC-468). In `/run/containerd` cAdvisor finds the
 socket at its default `--containerd=/run/containerd/containerd.sock` and
 reads each container's labels through it. Without the socket it reports
 the cgroups by path only, with no pod, namespace or container name. A
@@ -9996,7 +9996,7 @@ sits on the DaemonSet's metadata, where it does not reach the pod.
 control-plane nodes, and renders no ServiceAccount: the pod mounts no token
 and is bound to no role.
 
-DEC-370: `cadvisor` enables only the metric family `memory` by default,
+DEC-468: `cadvisor` enables only the metric family `memory` by default,
 through `applications.cadvisor.enable_metrics` in `--enable_metrics`. A
 target sets the parameter to cAdvisor's comma-separated list for more. On
 the kind node of the proof in #208, with 10 running containers, a
@@ -10018,26 +10018,26 @@ Service `cadvisor` of type `ClusterIP` on port 8080 comes from the image's
 the kind node of the proof, cAdvisor's working set was 24 MiB, which is no
 measurement of a busy node.
 
-- RCP-444: `cadvisor` MUST run the image of its `Source` line as the
+- RCP-551: `cadvisor` MUST run the image of its `Source` line as the
   DaemonSet `cadvisor` with the node's `/`, `/sys` and `/run/containerd`
   as read-only `hostPath` volumes at `/rootfs`, `/sys` and
   `/run/containerd`, and the Service `cadvisor` on port 8080 of type
   `ClusterIP`. The DaemonSet MUST tolerate every `NoSchedule` taint. It
   MUST NOT render another `hostPath` volume, a host namespace, a privileged
-  container, an added capability or an RBAC object (DEC-368, DEC-369).
+  container, an added capability or an RBAC object (DEC-466, DEC-467).
 
-  - Test: `check lint` (RCP-23, RCP-44); manual: review; RCP-446
+  - Test: `check lint` (RCP-23, RCP-44); manual: review; RCP-553
   - Since: #208
 
-- RCP-445: The DaemonSet `cadvisor` MUST pass `--enable_metrics` with
+- RCP-552: The DaemonSet `cadvisor` MUST pass `--enable_metrics` with
   `applications.cadvisor.enable_metrics`, `memory` by default, and
   `--store_container_labels=false` with `--whitelisted_container_labels`
-  of the three names of DEC-370.
+  of the three names of DEC-468.
 
-  - Test: RCP-446
+  - Test: RCP-553
   - Since: #208
 
-- RCP-446: The `tests/smoke` of `cadvisor` MUST require
+- RCP-553: The `tests/smoke` of `cadvisor` MUST require
   `cadvisor_version_info` with the version of the DaemonSet's image through
   the Service `cadvisor`, and a toleration of the DaemonSet with operator
   `Exists`, effect `NoSchedule` and no key. For every pod of the DaemonSet
@@ -10059,7 +10059,7 @@ measurement of a busy node.
   - Test: CI `check` job, report line `smoke`
   - Since: #208
 
-- AC-444 (RCP-444 to RCP-446): `check cadvisor --level deploys` passes in
+- AC-530 (RCP-551 to RCP-553): `check cadvisor --level deploys` passes in
   CI on each Kubernetes minor.
 
 Not proven: the metric families other than `memory`, nodes with the Docker
@@ -11331,4 +11331,4 @@ feature's design (OQ-6).
 | kube-prometheus-stack | chart `kube-prometheus-stack` 94.4.2 of prometheus-community/helm-charts, Prometheus Operator v0.95.2, Prometheus v3.16.0, Alertmanager v0.35.1, no Grafana, exporters, default rules or admission webhooks (DEC-387 to DEC-389), requires `kube-prometheus-stack-crds` (DEC-390), `kubernetes` generator 1.16.0, `prometheus-operator` generator 1.1.7, level `deploys` (RCP-467 to RCP-469) |
 | alloy | chart `alloy` 1.16.0 of grafana/helm-charts, Alloy v1.22.0 as a syslog receiver on 1514/TCP and 1514/UDP pushing to the Service `loki`, one Deployment without the PodLogs CRD and RBAC (DEC-400), reloader image by tag in `tests/values.yaml` (DEC-401), tenant `fake` (DEC-402), `kubernetes` generator 1.16.0, level `deploys` (RCP-480, RCP-481) |
 | grafana | chart `grafana` 14.7.1 of grafana-community/helm-charts, Grafana 13.3.2 without sidecars, data sources from `applications.grafana.datasources` and dashboards from the ConfigMap `grafana-dashboards-default` (DEC-440), admin password from the target (DEC-441), option `oidc` through `GF_AUTH_GENERIC_OAUTH_*` (DEC-442), `kubernetes` generator 1.16.0, level `deploys` (RCP-520 to RCP-522) |
-| cadvisor | `ghcr.io/google/cadvisor` 0.61.1, designed on the image although google/cadvisor ships a Kustomize base (DEC-368), DaemonSet as root with the node's `/`, `/sys` and `/run/containerd` read-only under Pod Security `privileged` (DEC-369), memory metrics labelled with pod, namespace and container (DEC-370), `kubernetes` generator 1.14.0, level `deploys` (RCP-444 to RCP-446) |
+| cadvisor | `ghcr.io/google/cadvisor` 0.61.1, designed on the image although google/cadvisor ships a Kustomize base (DEC-466), DaemonSet as root with the node's `/`, `/sys` and `/run/containerd` read-only under Pod Security `privileged` (DEC-467), memory metrics labelled with pod, namespace and container (DEC-468), `kubernetes` generator 1.16.0, level `deploys` (RCP-551 to RCP-553) |

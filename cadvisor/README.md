@@ -1,6 +1,6 @@
 # cadvisor
 
-cAdvisor 0.61.1 as a DaemonSet that serves the memory metrics of every container on its node, labelled with pod, namespace and container, designed in kadet-hub on cAdvisor's image and rendered by the kadet-hub `kubernetes` generator 1.14.0.
+cAdvisor 0.61.1 as a DaemonSet that serves the memory metrics of every container on its node, labelled with pod, namespace and container, designed in kadet-hub on cAdvisor's image and rendered by the kadet-hub `kubernetes` generator 1.16.0.
 
 Source: `ghcr.io/google/cadvisor:0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916`
 
@@ -9,7 +9,7 @@ Level: `deploys`
 google/cadvisor ships a Kustomize base in `deploy/kubernetes/base`, which
 `check` does not take, and at the tag v0.61.1 the base still runs 0.54.0.
 The recipe is therefore designed on the image and follows the base where
-the image leaves a choice open (DEC-368 in
+the image leaves a choice open (DEC-466 in
 [docs/specs/recipes.md](../docs/specs/recipes.md)). The image is documented
 in [docs/runtime_options.md](https://github.com/google/cadvisor/blob/v0.61.1/docs/runtime_options.md)
 and [deploy/kubernetes](https://github.com/google/cadvisor/tree/v0.61.1/deploy/kubernetes).
@@ -24,7 +24,7 @@ Security `baseline` forbids `hostPath` volumes, so the namespace needs the
 level `privileged`. cAdvisor names each container's pod through the
 containerd socket in `/run/containerd`. The read-only mount does not keep
 the pod from using containerd's API, which controls every container of the
-node (DEC-369).
+node (DEC-467).
 
 ## Include
 
@@ -56,7 +56,7 @@ No parameter has to be set.
 Metrics carry the labels `container_label_io_kubernetes_pod_name`,
 `container_label_io_kubernetes_pod_namespace` and
 `container_label_io_kubernetes_container_name` and no other label of the
-container (DEC-370). The base also mounts `/dev/disk` for the device names
+container (DEC-468). The base also mounts `/dev/disk` for the device names
 of disk metrics. A target that enables `disk` or `diskIO` adds it through
 `components.cadvisor.volumes` and `components.cadvisor.volume_mounts`. Only
 `memory` is proven.

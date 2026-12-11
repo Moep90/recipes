@@ -4,7 +4,7 @@
 # working set of its own container with the pod's name, namespace and
 # container name, which it takes from the node's cgroups and containerd, no
 # other container label and no CPU series. The DaemonSet tolerates every
-# NoSchedule taint (RCP-446).
+# NoSchedule taint (RCP-553).
 set -euo pipefail
 ns=$(kubectl config view --minify -o jsonpath='{..namespace}')
 image=$(kubectl -n "$ns" get daemonset cadvisor -o jsonpath='{.spec.template.spec.containers[0].image}')
