@@ -50,7 +50,9 @@ digests this version's index record lists under `includes`.
   encrypts the credentials of the ingestion sources in the database, so
   keep it once a source exists. Open Archiver does not start without it.
 - `applications.open-archiver.meili_master_key` is the master key of
-  Meilisearch, which Open Archiver sends as `MEILI_MASTER_KEY`.
+  Meilisearch, which Open Archiver sends as `MEILI_MASTER_KEY`. With
+  `MEILI_ENV` set to `production`, Meilisearch starts only with a key of
+  at least 16 bytes.
 - `applications.valkey.password`, which the included recipe `valkey`
   requires, reaches Open Archiver as `REDIS_PASSWORD`.
 

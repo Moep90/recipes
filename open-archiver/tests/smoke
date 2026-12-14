@@ -15,8 +15,8 @@ trap 'kubectl delete pod open-archiver-smoke --wait=false >/dev/null' EXIT
 kubectl wait pod/open-archiver-smoke --for=condition=Ready --timeout=120s >/dev/null
 run() { kubectl exec open-archiver-smoke -- "$@"; }
 fail() { echo "$1" >&2; kubectl logs statefulset/open-archiver --tail=40 >&2; exit 1; }
-# The app installs its packages and migrates the database at every start,
-# so its port answers a while after the pod runs.
+# The app migrates the database at every start, so its port answers a while
+# after the pod runs.
 reachable() {
   for _ in $(seq 90); do
     run curl -fsS -m 10 "$url/api/v1/auth/status" >/dev/null 2>&1 && return
