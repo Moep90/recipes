@@ -390,6 +390,14 @@
       "groupName": "ejabberd"
     },
     {
+      "description": "RCP-16: open-archiver's Source line and its main image move in one pull request",
+      "matchPackageNames": [
+        "LogicLabs-OU/OpenArchiver",
+        "docker.io/logiclabshq/open-archiver"
+      ],
+      "groupName": "open-archiver"
+    },
+    {
       "description": "RCP-16: memos' Source line and its main image move in one pull request",
       "matchPackageNames": [
         "https://github.com/usememos/dotcom",
