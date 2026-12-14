@@ -3,7 +3,6 @@ parameters:
     open-archiver-meilisearch:
       application: open-archiver
       type: statefulset
-      # renovate: upstream
       image: docker.io/getmeili/meilisearch:v1.38.2@sha256:448a5b1b3e9303fabf39b84a2672f184295f665b1cb8eaffb11c738273430e5e
       ports:
         http:
