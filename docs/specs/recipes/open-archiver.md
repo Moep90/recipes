@@ -41,6 +41,12 @@ PostgreSQL does not answer. The kubelet then
 restarts it until the Cluster is ready, as the `depends_on` row of Compose
 sources expects.
 
+A target that needs no Tika sets `components.open-archiver-tika.enabled`
+to `false` and `TIKA_URL` to an empty string. The `kubernetes` generator
+skips a component with `enabled: false` (`get_components` in
+`kubernetes/utils.py` of 1.18.0). `tests/target.yml` with both settings
+compiled without the Deployment and the Service of Tika.
+
 DEC-454: `open-archiver` takes `docker-compose.yml`, not the repository's
 second compose file `open-archiver.yml` (Open Archiver). That file runs
 four services, without Tika, on Meilisearch 1.15, and takes its values
