@@ -153,9 +153,27 @@ OCR, off by default, downloads its PaddleOCR models on first use. The
 image sets no user, so it runs as root, without capabilities and privilege
 escalation, as paperless-ai's own compose file runs it.
 
-A claim from paperless-ai 3.0.9 can stay. On its first start 4.1.0 reads
-the seed and imports the old `documents.db`, so documents analyzed before
-are not analyzed again.
+### Upgrade from 1.0.2
+
+Recipe 1.0.2 runs paperless-ai 3.0.9, whose web setup anyone who reaches
+port 3000 can use without a login, a critical and exploited advisory
+([GHSA-qgr5-7f3c-qqm3](https://github.com/clusterzx/paperless-ai/security/advisories/GHSA-qgr5-7f3c-qqm3)).
+The claim `data` can stay. On its first start 4.1.0 reads the seed and
+imports the old `documents.db`, so documents analyzed before are not
+analyzed again.
+
+1. If the target replaces
+   `components.paperless-ngx-ai.secrets.settings.string_data.env.value`,
+   as the README of 1.0.2 described, remove that and set its variables
+   under `components.paperless-ngx-ai.env`. The variables of the recipe,
+   such as `AI_PROVIDER: custom`, win over the file, so another provider
+   in it has no effect.
+2. If someone you do not trust could reach port 3000 of 3.0.9, follow
+   the warning in paperless-ai's
+   [upgrade notes](https://github.com/clusterzx/paperless-ai/blob/v4.1.0/README.md#upgrading-from-3x),
+   which start with an empty claim and a new API token.
+3. Apply the new version and create the login account in the web
+   interface. 1.0.2 had none, so the web setup is open until you do.
 
 ## Mapping
 
@@ -208,5 +226,8 @@ scan at start may have run before paperless-ngx answered, reaches
 with the token, call the endpoint and write the title back, with the
 variables winning over `config.json`.
 
-Not tested: a real LLM and what it answers, paperless-ai's web interface,
-the upgrade from a claim of paperless-ai 3.0.9 and the export directory.
+The upgrade from 1.0.2 ran once by hand on kind, not in CI. A document
+analyzed by 3.0.9 was left alone, and a new one got its title.
+
+Not tested: a real LLM and what it answers, paperless-ai's web interface
+and the export directory.
