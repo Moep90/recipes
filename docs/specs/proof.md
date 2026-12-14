@@ -410,8 +410,9 @@ as Secrets are compared by key (RCP-9).
 
   `<file>` is the unfiltered output of
   `helm template <name> <chart> -n <namespace> -f tests/values.yaml --include-crds`,
-  with the release name and namespace of RCP-23, or the release manifest
-  as downloaded. `check` leaves out the hooks itself (RCP-25).
+  with the flag of RCP-577 and the release name and namespace of RCP-23, or
+  the release manifest as downloaded. `check` leaves out the hooks itself
+  (RCP-25).
 
   `check` rejects the flags at another level, `--compiled` alone for a
   chart or a release manifest, and `--rendered` for a compose source or a
