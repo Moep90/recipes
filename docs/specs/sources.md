@@ -225,7 +225,7 @@ and the README lists the renames.
 
 | Compose | Recipe | Decision |
 |---|---|---|
-| `services.<service>` | a component: a Deployment, or a StatefulSet if it mounts a named volume | |
+| `services.<service>` | a component: a Deployment, or a StatefulSet if it mounts a named volume | DEC-475: a named volume that the operator fills before the first start has its own row below. |
 | `image` | `image` as `tag@sha256:<digest>` | `latest` or a missing tag is pinned to the most specific version tag with the same digest at migration, which the README names. |
 | `entrypoint`, `command` | `command`, `args` | Compose overrides ENTRYPOINT and CMD the same way. A string is split as `docker compose` splits it. `args` is a mapping (RCP-43). |
 | `environment`, `env_file` | `env` | A credential, or a value that contains one such as a database URL, becomes a key of the component's `secrets`, referenced with `secretKeyRef`. Its value is a parameter under `applications.<name>` that the recipe leaves unset, so the compile fails until the target sets it (RCP-19). |
