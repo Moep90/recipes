@@ -227,7 +227,10 @@ with the token, call the endpoint and write the title back, with the
 variables winning over `config.json`.
 
 The upgrade from 1.0.2 ran once by hand on kind, not in CI. A document
-analyzed by 3.0.9 was left alone, and a new one got its title.
+analyzed by 3.0.9 was left alone, and a new one got its title. Step 3 ran
+with the image in Docker, against a stub of paperless-ngx. Before the
+account existed, `POST /api/setup` created it without a login. After that
+the setup, the settings and the documents answered 401 without one.
 
 Not tested: a real LLM and what it answers, paperless-ai's web interface
 and the export directory.
