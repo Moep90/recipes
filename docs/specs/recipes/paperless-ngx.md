@@ -113,8 +113,9 @@ queued none, and a second document got its title from paperless-ai.
 
 A target that replaced the settings file of 1.0.2 has to change. The README
 of 1.0.2 named `secrets.settings.string_data.env.value` as the place for
-settings, and the variables of the option now win over that file. A target
-with another provider in it would compile and then use `custom`. The version
+settings. 4.1.0 copies that file into `config.json` once, and the variables
+of the option win over `config.json` on every start. A target
+with another provider in the file would compile and then use `custom`. The version
 after 1.0.2 is therefore a major one (RCP-31), and the README has the steps
 of the upgrade.
 

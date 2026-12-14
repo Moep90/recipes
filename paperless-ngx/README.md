@@ -165,15 +165,21 @@ analyzed again.
 1. If the target replaces
    `components.paperless-ngx-ai.secrets.settings.string_data.env.value`,
    as the README of 1.0.2 described, remove that and set its variables
-   under `components.paperless-ngx-ai.env`. The variables of the recipe,
-   such as `AI_PROVIDER: custom`, win over the file, so another provider
-   in it has no effect.
-2. If someone you do not trust could reach port 3000 of 3.0.9, follow
-   the warning in paperless-ai's
-   [upgrade notes](https://github.com/clusterzx/paperless-ai/blob/v4.1.0/README.md#upgrading-from-3x),
-   which start with an empty claim and a new API token.
+   under `components.paperless-ngx-ai.env`. 4.1.0 copies that file into
+   `config.json` once, and the variables of the recipe, such as
+   `AI_PROVIDER: custom`, win over `config.json` on every start. Another
+   provider in the file therefore has no effect.
+2. If someone you do not trust could reach port 3000 of 3.0.9, do not
+   keep the claim, as paperless-ai's
+   [upgrade notes](https://github.com/clusterzx/paperless-ai/blob/v4.1.0/README.md#upgrading-from-3x)
+   advise. Scale the StatefulSet `paperless-ngx-ai` to 0, delete the claim
+   `data-paperless-ngx-ai-0`, create a new API token in paperless-ngx and
+   a new key of the endpoint, delete the old ones and set the new ones in
+   the target. The next step then creates an empty claim, and paperless-ai
+   analyzes every document again. Otherwise skip this step.
 3. Apply the new version and create the login account in the web
-   interface. 1.0.2 had none, so the web setup is open until you do.
+   interface. No account exists before, on a kept claim of 1.0.2 as on an
+   empty one, so the web setup is open until you do.
 
 ## Mapping
 
